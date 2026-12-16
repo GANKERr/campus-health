@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.HealthRecordMapper">
+
+    <resultMap id="RecordMap" type="com.campus.health.entity.HealthRecord">
+        <id column="RECORD_ID" property="recordId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="RECORD_DATE" property="recordDate"/>
+        <result column="TEMPERATURE" property="temperature"/>
+        <result column="STEPS" property="steps"/>
+        <result column="SLEEP_HOURS" property="sleepHours"/>
+        <result column="HEART_RATE" property="heartRate"/>
+        <result column="SBP" property="sbp"/>
+        <result column="DBP" property="dbp"/>
+        <result column="REMARK" property="remark"/>
+        <result column="IS_ABNORMAL" property="isAbnormal"/>
+        <result column="ABNORMAL_DESC" property="abnormalDesc"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="USER_NAME" property="userName"/>
+        <result column="ACCOUNT" property="account"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.campus.health.entity.HealthRecord">
+        <selectKey keyProperty="recordId" resultType="long" order="BEFORE">
+            SELECT SEQ_RECORD_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_HEALTH_RECORD (RECORD_ID, USER_ID, RECORD_DATE, TEMPERATURE, STEPS, SLEEP_HOURS,
+                                     HEART_RATE, SBP, DBP, REMARK, IS_ABNORMAL, ABNORMAL_DESC, CREATE_TIME)
+        VALUES (#{recordId}, #{userId}, #{recordDate}, #{temperature}, #{steps}, #{sleepHours},
+                #{heartRate}, #{sbp}, #{dbp}, #{remark}, #{isAbnormal}, #{abnormalDesc}, SYSTIMESTAMP)
+    </insert>
+
+    <select id="findByUserAndDate" resultMap="RecordMap">
+        SELECT * FROM T_HEALTH_RECORD
+        WHERE USER_ID = #{userId} AND TRUNC(RECORD_DATE) = TRUNC(#{recordDate})
+    </select>
+
+    <!-- 用户分页查询 -->
+    <select id="findUserPage" resultMap="RecordMap">
+        SELECT * FROM (
+            SELECT r.*, ROWNUM AS rn FROM (
+                SELECT * FROM T_HEALTH_RECORD
+                WHERE USER_ID = #{userId}
+                <if test="startDate != null">AND TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate})</if>
+                <if test="endDate != null">AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})</if>
+                <if test="isAbnormal != null and isAbnormal != ''">AND IS_ABNORMAL = #{isAbnormal}</if>
+                ORDER BY RECORD_DATE DESC
+            ) r
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countUser" resultType="long">
+        SELECT COUNT(1) FROM T_HEALTH_RECORD
+        WHERE USER_ID = #{userId}
+        <if test="startDate != null">AND TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate})</if>
+        <if test="endDate != null">AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})</if>
+        <if test="isAbnormal != null and isAbnormal != ''">AND IS_ABNORMAL = #{isAbnormal}</if>
+    </select>
+
+    <!-- 用户近N天趋势（升序） -->
+    <select id="findRecent" resultMap="RecordMap">
+        SELECT * FROM (
+            SELECT * FROM T_HEALTH_RECORD
+            WHERE USER_ID = #{userId} AND TRUNC(RECORD_DATE) &gt;= TRUNC(SYSDATE) - #{days} + 1
+            ORDER BY RECORD_DATE DESC
+        )
+        ORDER BY RECORD_DATE ASC
+    </select>
+
+    <!-- 管理端分页 -->
+    <select id="findAdminPage" resultMap="RecordMap">
+        SELECT * FROM (
+            SELECT r.*, ROWNUM AS rn FROM (
+                SELECT r.*, u.USER_NAME, u.ACCOUNT
+                FROM T_HEALTH_RECORD r
+                JOIN T_USER u ON r.USER_ID = u.USER_ID
+                <where>
+                    <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                        OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+                    <if test="startDate != null">AND TRUNC(r.RECORD_DATE) &gt;= TRUNC(#{startDate})</if>
+                    <if test="endDate != null">AND TRUNC(r.RECORD_DATE) &lt;= TRUNC(#{endDate})</if>
+                    <if test="isAbnormal != null and isAbnormal != ''">AND r.IS_ABNORMAL = #{isAbnormal}</if>
+                </where>
+                ORDER BY r.RECORD_DATE DESC
+            ) r
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM T_HEALTH_RECORD r
+        JOIN T_USER u ON r.USER_ID = u.USER_ID
+        <where>
+            <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+            <if test="startDate != null">AND TRUNC(r.RECORD_DATE) &gt;= TRUNC(#{startDate})</if>
+            <if test="endDate != null">AND TRUNC(r.RECORD_DATE) &lt;= TRUNC(#{endDate})</if>
+            <if test="isAbnormal != null and isAbnormal != ''">AND r.IS_ABNORMAL = #{isAbnormal}</if>
+        </where>
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(1) FROM T_HEALTH_RECORD WHERE TRUNC(RECORD_DATE) = TRUNC(#{date})
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(1) FROM T_HEALTH_RECORD
+    </select>
+
+    <select id="countAbnormal" resultType="long">
+        SELECT COUNT(1) FROM T_HEALTH_RECORD WHERE IS_ABNORMAL = '1'
+    </select>
+
+    <!-- 健康大屏：近N天每日打卡人数 -->
+    <select id="countByDay" resultType="java.util.Map">
+        SELECT TO_CHAR(TRUNC(RECORD_DATE), 'MM-DD') AS "dayLabel", COUNT(1) AS "cnt"
+        FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(SYSDATE) - #{days} + 1
+        GROUP BY TRUNC(RECORD_DATE)
+        ORDER BY TRUNC(RECORD_DATE)
+    </select>
+
+    <!-- 异常指标分布（基于 ABNORMAL_DESC 关键字统计） -->
+    <select id="abnormalTypeStat" resultType="java.util.Map">
+        SELECT '体温异常' AS "item", COUNT(1) AS "cnt" FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate}) AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})
+          AND IS_ABNORMAL = '1' AND ABNORMAL_DESC LIKE '%体温%'
+        UNION ALL
+        SELECT '心率异常', COUNT(1) FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate}) AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})
+          AND IS_ABNORMAL = '1' AND ABNORMAL_DESC LIKE '%心率%'
+        UNION ALL
+        SELECT '睡眠不足', COUNT(1) FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate}) AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})
+          AND IS_ABNORMAL = '1' AND ABNORMAL_DESC LIKE '%睡眠%'
+        UNION ALL
+        SELECT '步数过低', COUNT(1) FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate}) AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})
+          AND IS_ABNORMAL = '1' AND ABNORMAL_DESC LIKE '%步数%'
+        UNION ALL
+        SELECT '血压异常', COUNT(1) FROM T_HEALTH_RECORD
+        WHERE TRUNC(RECORD_DATE) &gt;= TRUNC(#{startDate}) AND TRUNC(RECORD_DATE) &lt;= TRUNC(#{endDate})
+          AND IS_ABNORMAL = '1' AND ABNORMAL_DESC LIKE '%血压%'
+    </select>
+
+</mapper>

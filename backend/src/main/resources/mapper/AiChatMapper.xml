@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.AiChatMapper">
+
+    <insert id="insert" parameterType="com.campus.health.entity.AiChat">
+        <selectKey keyProperty="chatId" resultType="long" order="BEFORE">
+            SELECT SEQ_AI_CHAT_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_AI_CHAT (CHAT_ID, USER_ID, QUESTION, ANSWER, SOURCE, MODEL, CREATE_TIME)
+        VALUES (#{chatId}, #{userId}, #{question}, #{answer}, #{source}, #{model}, SYSTIMESTAMP)
+    </insert>
+
+    <select id="findUserHistory" resultType="com.campus.health.entity.AiChat">
+        SELECT * FROM (
+            SELECT * FROM (
+                SELECT * FROM T_AI_CHAT
+                WHERE USER_ID = #{userId}
+                ORDER BY CREATE_TIME DESC
+            )
+            WHERE ROWNUM &lt;= #{limit}
+        )
+        ORDER BY CREATE_TIME ASC
+    </select>
+
+    <select id="findAdminPage" resultType="com.campus.health.entity.AiChat">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM AS rn FROM (
+                SELECT a.CHAT_ID, a.USER_ID, a.QUESTION, a.ANSWER, a.SOURCE, a.MODEL, a.CREATE_TIME,
+                       u.USER_NAME, u.ACCOUNT
+                FROM T_AI_CHAT a
+                JOIN T_USER u ON a.USER_ID = u.USER_ID
+                <where>
+                    <if test="keyword != null and keyword != ''">
+                        AND (u.ACCOUNT LIKE '%' || #{keyword} || '%'
+                             OR u.USER_NAME LIKE '%' || #{keyword} || '%')
+                    </if>
+                </where>
+                ORDER BY a.CREATE_TIME DESC
+            ) a
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1) FROM T_AI_CHAT a
+        JOIN T_USER u ON a.USER_ID = u.USER_ID
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (u.ACCOUNT LIKE '%' || #{keyword} || '%'
+                     OR u.USER_NAME LIKE '%' || #{keyword} || '%')
+            </if>
+        </where>
+    </select>
+
+</mapper>

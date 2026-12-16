@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公告管理 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="title" placeholder="公告标题">
+          <button class="btn btn-primary" onclick="loadData(1)">查询</button>
+          <button class="btn btn-primary" onclick="openAdd()">＋ 发布公告</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>标题</th>
+              <th>类型</th>
+              <th>发布人</th>
+              <th>发布时间</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 发布/编辑弹窗 -->
+  <div class="modal-mask" id="editModal" onclick="if(event.target===this)closeModal('editModal')">
+    <div class="modal">
+      <h3 id="modalTitle">发布公告</h3>
+      <div class="form-group">
+        <label>公告标题 *</label>
+        <input type="text" id="fTitle" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label>公告类型</label>
+        <select id="fType">
+          <option value="NOTICE">通知公告</option>
+          <option value="VACCINE">疫苗通知</option>
+          <option value="EXAM">体检通知</option>
+          <option value="HEALTH">健康倡议</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>公告内容 *</label>
+        <textarea id="fContent" rows="5" maxlength="2000" placeholder="请输入公告内容"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-plain" onclick="closeModal('editModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('announcements');
+
+    let currentPage = 1;
+    let editingId = null;
+
+    async function loadData(page) {
+      currentPage = page;
+      const params = new URLSearchParams({
+        pageNum: page,
+        pageSize: 10,
+        title: document.getElementById('title').value.trim()
+      });
+      try {
+        const data = await api('/announcement/admin/page?' + params.toString());
+        renderTable(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    const typeNames = { NOTICE: '通知公告', VACCINE: '疫苗通知', EXAM: '体检通知', HEALTH: '健康倡议' };
+
+    function renderTable(data) {
+      const rows = (data.list || []).map(a => `
+        <tr>
+          <td>${a.announcementId}</td>
+          <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.title}</td>
+          <td><span class="tag tag-blue">${typeNames[a.type] || a.type}</span></td>
+          <td>${a.publisher || '—'}</td>
+          <td>${fmtDate(a.createTime)}</td>
+          <td><span class="tag ${a.status === '1' ? 'tag-green' : 'tag-gray'}">
+            ${a.status === '1' ? '已发布' : '已下架'}</span></td>
+          <td>
+            <button class="btn btn-plain" onclick="openEdit(${a.announcementId})">编辑</button>
+            <button class="btn ${a.status === '1' ? 'btn-warn' : 'btn-primary'}"
+                    onclick="toggleStatus(${a.announcementId}, '${a.status === '1' ? '0' : '1'}')">
+              ${a.status === '1' ? '下架' : '上架'}</button>
+            <button class="btn btn-danger" onclick="remove(${a.announcementId})">删除</button>
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('tableBody').innerHTML =
+        rows || '<tr><td colspan="7" class="empty-tip">暂无数据</td></tr>';
+      document.getElementById('pagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadData');
+    }
+
+    function openAdd() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = '发布公告';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fType').value = 'NOTICE';
+      document.getElementById('fContent').value = '';
+      openModal('editModal');
+    }
+
+    async function openEdit(id) {
+      // 从当前列表取数据回填
+      const a = (await api('/announcement/admin/page?pageNum=1&pageSize=100')).list
+        .find(x => x.announcementId === id);
+      if (!a) return;
+      editingId = id;
+      document.getElementById('modalTitle').textContent = '编辑公告';
+      document.getElementById('fTitle').value = a.title;
+      document.getElementById('fType').value = a.type;
+      document.getElementById('fContent').value = a.content;
+      openModal('editModal');
+    }
+
+    async function submitEdit() {
+      const title = document.getElementById('fTitle').value.trim();
+      const content = document.getElementById('fContent').value.trim();
+      if (!title || !content) { toast('请填写标题和内容'); return; }
+      try {
+        if (editingId) {
+          await api('/announcement/admin/update', 'PUT', {
+            announcementId: editingId,
+            title,
+            content,
+            type: document.getElementById('fType').value
+          });
+          toast('修改成功');
+        } else {
+          await api('/announcement/admin/add', 'POST', {
+            title,
+            content,
+            type: document.getElementById('fType').value,
+            status: '1'
+          });
+          toast('发布成功');
+        }
+        closeModal('editModal');
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function toggleStatus(id, status) {
+      try {
+        await api('/announcement/admin/status', 'POST', { announcementId: id, status });
+        toast(status === '1' ? '已上架' : '已下架');
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function remove(id) {
+      if (!confirm('确定删除该公告吗？')) return;
+      try {
+        await api('/announcement/admin/' + id, 'DELETE');
+        toast('删除成功');
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    loadData(1);
+  </script>
+</body>
+</html>

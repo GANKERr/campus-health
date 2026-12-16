@@ -1,0 +1,173 @@
+/* pages/records/records.wxss 健康记录页样式 */
+
+/* ---------- 自定义导航栏 ---------- */
+.page-wrap {
+  min-height: 100vh;
+  background: #F5F7FA;
+}
+
+.nav {
+  background: #2E8B57;
+}
+
+.nav-bar {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.nav-back {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #ffffff;
+  border-bottom: 4rpx solid #ffffff;
+  transform: rotate(45deg);
+  margin-left: 8rpx;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  color: #ffffff;
+  font-weight: 500;
+  margin-right: 88rpx;
+}
+
+.page {
+  padding: 24rpx;
+  padding-bottom: 160rpx;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-box {
+  background: #f5f7fa;
+  border-radius: 12rpx;
+  padding: 12rpx 24rpx;
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.to {
+  margin: 0 16rpx;
+  color: #999999;
+}
+
+.status-row {
+  margin-top: 20rpx;
+}
+
+.status-tab {
+  padding: 10rpx 40rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: #666666;
+  background: #f5f7fa;
+  margin: 0 12rpx;
+}
+
+.status-tab.active {
+  background: #2E8B57;
+  color: #ffffff;
+}
+
+.chart-type-row {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.chart-type {
+  padding: 8rpx 30rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: #666666;
+  background: #f5f7fa;
+  margin-right: 16rpx;
+}
+
+.chart-type.active {
+  background: #e8f5e9;
+  color: #2E8B57;
+  font-weight: 600;
+}
+
+.trend-canvas {
+  height: 420rpx;
+}
+
+.record-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-item:last-child { border-bottom: none; }
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-date {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.record-body {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.record-body text {
+  margin-right: 24rpx;
+  margin-bottom: 8rpx;
+}
+
+.record-abnormal {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #e53935;
+  background: #fdecea;
+  border-radius: 8rpx;
+  padding: 10rpx 16rpx;
+}
+
+.load-more {
+  text-align: center;
+  color: #2E8B57;
+  font-size: 26rpx;
+  padding: 20rpx 0 0;
+}
+
+.bottom-btn {
+  position: fixed;
+  left: 30rpx;
+  right: 30rpx;
+  bottom: 30rpx;
+}
+
+/* 筛选提示：说明日期选择后会自动生效 */
+.filter-tip {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 12rpx;
+  line-height: 1.5;
+}

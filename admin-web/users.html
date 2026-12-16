@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="account" placeholder="学号/工号">
+          <input type="text" id="userName" placeholder="姓名">
+          <select id="role">
+            <option value="">全部身份</option>
+            <option value="STUDENT">学生</option>
+            <option value="STAFF">教职工</option>
+            <option value="ADMIN">管理员</option>
+          </select>
+          <select id="status">
+            <option value="">全部状态</option>
+            <option value="1">正常</option>
+            <option value="0">禁用</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadData(1)">查询</button>
+          <button class="btn btn-plain" onclick="resetFilter()">重置</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号/工号</th>
+              <th>姓名</th>
+              <th>手机号</th>
+              <th>身份</th>
+              <th>状态</th>
+              <th>最后登录</th>
+              <th>注册时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('users');
+
+    let currentPage = 1;
+
+    function resetFilter() {
+      ['account', 'userName', 'role', 'status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.tagName === 'SELECT') el.value = '';
+        else el.value = '';
+      });
+      loadData(1);
+    }
+
+    async function loadData(page) {
+      currentPage = page;
+      const params = new URLSearchParams({
+        pageNum: page,
+        pageSize: 10,
+        account: document.getElementById('account').value.trim(),
+        userName: document.getElementById('userName').value.trim(),
+        role: document.getElementById('role').value,
+        status: document.getElementById('status').value
+      });
+      try {
+        const data = await api('/user/admin/page?' + params.toString());
+        renderTable(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderTable(data) {
+      const rows = (data.list || []).map(u => `
+        <tr>
+          <td>${u.userId}</td>
+          <td>${u.account}</td>
+          <td>${u.userName}</td>
+          <td>${u.phone}</td>
+          <td><span class="tag ${u.role === 'ADMIN' ? 'tag-red' : u.role === 'STAFF' ? 'tag-blue' : 'tag-green'}">
+            ${u.role === 'ADMIN' ? '管理员' : u.role === 'STAFF' ? '教职工' : '学生'}</span></td>
+          <td><span class="tag ${u.status === '1' ? 'tag-green' : 'tag-gray'}">${u.status === '1' ? '正常' : '禁用'}</span></td>
+          <td>${fmtDate(u.lastLoginTime)}</td>
+          <td>${fmtDate(u.createTime)}</td>
+          <td>
+            ${u.role !== 'ADMIN' ? `
+              <button class="btn ${u.status === '1' ? 'btn-danger' : 'btn-primary'}"
+                      onclick="toggleStatus(${u.userId}, '${u.status === '1' ? '0' : '1'}')">
+                ${u.status === '1' ? '禁用' : '启用'}</button>` : '<span style="color:#ccc">—</span>'}
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('tableBody').innerHTML =
+        rows || '<tr><td colspan="9" class="empty-tip">暂无数据</td></tr>';
+      document.getElementById('pagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadData');
+    }
+
+    async function toggleStatus(userId, status) {
+      const action = status === '1' ? '启用' : '禁用';
+      if (!confirm(`确定要${action}该用户吗？`)) return;
+      try {
+        await api('/user/admin/status', 'POST', { userId, status });
+        toast(`${action}成功`);
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    loadData(1);
+  </script>
+</body>
+</html>

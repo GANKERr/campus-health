@@ -1,0 +1,52 @@
+<!-- pages/checkin/checkin.wxml 健康打卡页 -->
+<view class="page">
+  <view class="card">
+    <view class="form-item">
+      <text class="form-label">记录日期</text>
+      <picker mode="date" value="{{recordDate}}" bindchange="onDateChange">
+        <view class="form-value date-picker">{{recordDate}} ▾</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">体温（℃）*</text>
+      <input class="form-value" type="digit" placeholder="35.0 ~ 42.0" value="{{temperature}}"
+             data-field="temperature" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">步数（步）</text>
+      <input class="form-value" type="number" placeholder="0 ~ 100000" value="{{steps}}"
+             data-field="steps" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">睡眠时长（h）</text>
+      <input class="form-value" type="digit" placeholder="0 ~ 24" value="{{sleepHours}}"
+             data-field="sleepHours" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">心率（次/分）</text>
+      <input class="form-value" type="number" placeholder="30 ~ 250" value="{{heartRate}}"
+             data-field="heartRate" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">收缩压（mmHg）</text>
+      <input class="form-value" type="number" placeholder="60 ~ 260" value="{{sbp}}"
+             data-field="sbp" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">舒张压（mmHg）</text>
+      <input class="form-value" type="number" placeholder="30 ~ 160" value="{{dbp}}"
+             data-field="dbp" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <input class="form-value" placeholder="选填，最多200字" value="{{remark}}"
+             data-field="remark" bindinput="onInput" maxlength="200" />
+    </view>
+  </view>
+
+  <view class="tip">* 体温为必填项；支持补录前7天的数据</view>
+
+  <button class="btn-primary submit-btn {{submitting ? 'btn-disabled' : ''}}"
+          disabled="{{submitting}}" loading="{{submitting}}"
+          bindtap="handleSubmit">{{submitting ? '提交中...' : '提交打卡'}}</button>
+</view>

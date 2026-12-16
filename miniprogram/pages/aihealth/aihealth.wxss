@@ -1,0 +1,256 @@
+/* pages/aihealth/aihealth.wxss */
+page {
+  background: #F5F7FA;
+}
+.ai-page {
+  padding: 20rpx 24rpx 40rpx;
+}
+.ai-banner {
+  background: linear-gradient(135deg, #1f7a50, #2E8B57 60%, #4CAF7D);
+  border-radius: 20rpx;
+  padding: 28rpx 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.ai-banner-title {
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+}
+.ai-banner-sub {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 22rpx;
+  margin-top: 8rpx;
+}
+.ai-banner-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 700;
+  text-align: center;
+  line-height: 88rpx;
+  font-style: italic;
+}
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 26rpx 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 18rpx;
+}
+.empty-card {
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+.empty-icon {
+  font-size: 90rpx;
+  margin-bottom: 20rpx;
+}
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+.empty-desc {
+  font-size: 24rpx;
+  color: #888;
+  line-height: 1.7;
+  margin: 18rpx 0;
+  text-align: left;
+}
+.empty-tip {
+  font-size: 22rpx;
+  color: #2E8B57;
+  background: #E1F5EE;
+  border-radius: 30rpx;
+  padding: 10rpx 24rpx;
+  display: inline-block;
+  margin-bottom: 26rpx;
+}
+.btn-empty {
+  background: #2E8B57;
+  color: #fff;
+  font-size: 28rpx;
+  border-radius: 40rpx;
+  padding: 0 70rpx;
+}
+.btn-empty::after {
+  border: none;
+}
+.empty-btns {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+}
+.btn-chat {
+  background: #fff;
+  color: #2E8B57;
+  border: 2rpx solid #2E8B57;
+}
+.score-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 40rpx 0 30rpx;
+  text-align: center;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.score-ring {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+  border: 14rpx solid #2E8B57;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-num {
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+.score-label {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 6rpx;
+}
+.score-status {
+  display: inline-block;
+  color: #fff;
+  font-size: 24rpx;
+  border-radius: 30rpx;
+  padding: 8rpx 30rpx;
+  margin-top: 24rpx;
+}
+.score-date {
+  font-size: 22rpx;
+  color: #aaa;
+  margin-top: 14rpx;
+}
+.warn-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12rpx 0;
+}
+.warn-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin: 12rpx 16rpx 0 0;
+  flex-shrink: 0;
+}
+.warn-text {
+  font-size: 26rpx;
+  color: #444;
+  line-height: 1.6;
+}
+.normal-card .normal-line {
+  font-size: 26rpx;
+  color: #2E8B57;
+  line-height: 1.7;
+}
+.suggest-text {
+  font-size: 26rpx;
+  color: #444;
+  line-height: 1.8;
+}
+.hist-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+}
+.hist-date {
+  width: 130rpx;
+  font-size: 22rpx;
+  color: #888;
+}
+.hist-bar-track {
+  flex: 1;
+  height: 16rpx;
+  background: #F0F2F5;
+  border-radius: 10rpx;
+  overflow: hidden;
+  margin: 0 16rpx;
+}
+.hist-bar {
+  height: 100%;
+  border-radius: 10rpx;
+  min-width: 4rpx;
+}
+.hist-score {
+  width: 80rpx;
+  text-align: right;
+  font-size: 22rpx;
+  color: #333;
+  font-weight: 500;
+}
+.ai-help {
+  background: #FBFCFA;
+}
+.ai-help .card-title {
+  margin-bottom: 10rpx;
+}
+.help-line {
+  font-size: 22rpx;
+  color: #999;
+  line-height: 1.9;
+}
+.loading-box {
+  text-align: center;
+  color: #aaa;
+  font-size: 26rpx;
+  padding: 200rpx 0;
+}
+
+/* 症状咨询入口 */
+.chat-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 2rpx solid #cde8da;
+  box-shadow: none;
+}
+.chat-entry-left {
+  display: flex;
+  align-items: center;
+}
+.chat-entry-icon {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 18rpx;
+  background: #e1f5ee;
+  font-size: 38rpx;
+  text-align: center;
+  line-height: 76rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+.chat-entry-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2E8B57;
+}
+.chat-entry-sub {
+  font-size: 22rpx;
+  color: #888;
+  margin-top: 6rpx;
+}
+.chat-entry-arrow {
+  font-size: 44rpx;
+  color: #ccc;
+}

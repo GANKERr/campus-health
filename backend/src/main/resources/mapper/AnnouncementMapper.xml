@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.AnnouncementMapper">
+
+    <resultMap id="AnnouncementMap" type="com.campus.health.entity.Announcement">
+        <id column="ANNOUNCEMENT_ID" property="announcementId"/>
+        <result column="TITLE" property="title"/>
+        <result column="CONTENT" property="content"/>
+        <result column="TYPE" property="type"/>
+        <result column="PUBLISHER" property="publisher"/>
+        <result column="STATUS" property="status"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.campus.health.entity.Announcement">
+        <selectKey keyProperty="announcementId" resultType="long" order="BEFORE">
+            SELECT SEQ_ANNOUNCEMENT_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_ANNOUNCEMENT (ANNOUNCEMENT_ID, TITLE, CONTENT, TYPE, PUBLISHER, STATUS, CREATE_TIME)
+        VALUES (#{announcementId}, #{title}, #{content}, #{type}, #{publisher}, #{status}, SYSTIMESTAMP)
+    </insert>
+
+    <select id="findById" resultMap="AnnouncementMap">
+        SELECT * FROM T_ANNOUNCEMENT WHERE ANNOUNCEMENT_ID = #{announcementId}
+    </select>
+
+    <update id="update" parameterType="com.campus.health.entity.Announcement">
+        UPDATE T_ANNOUNCEMENT
+        SET TITLE = #{title},
+            CONTENT = #{content},
+            TYPE = #{type}
+        WHERE ANNOUNCEMENT_ID = #{announcementId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE T_ANNOUNCEMENT SET STATUS = #{status} WHERE ANNOUNCEMENT_ID = #{announcementId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM T_ANNOUNCEMENT WHERE ANNOUNCEMENT_ID = #{announcementId}
+    </delete>
+
+    <select id="findPublished" resultMap="AnnouncementMap">
+        SELECT * FROM (
+            SELECT * FROM T_ANNOUNCEMENT WHERE STATUS = '1' ORDER BY CREATE_TIME DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+    <select id="findAdminPage" resultMap="AnnouncementMap">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM AS rn FROM (
+                SELECT * FROM T_ANNOUNCEMENT
+                <where>
+                    <if test="title != null and title != ''">AND TITLE LIKE '%' || #{title} || '%'</if>
+                </where>
+                ORDER BY CREATE_TIME DESC
+            ) a
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1) FROM T_ANNOUNCEMENT
+        <where>
+            <if test="title != null and title != ''">AND TITLE LIKE '%' || #{title} || '%'</if>
+        </where>
+    </select>
+
+</mapper>

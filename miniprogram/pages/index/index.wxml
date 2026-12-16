@@ -1,0 +1,82 @@
+<!-- pages/index/index.wxml 首页 -->
+<view class="home">
+  <!-- 顶部欢迎区 -->
+  <view class="welcome">
+    <view class="welcome-left">
+      <view class="greeting">你好，{{userInfo.userName || '同学'}}</view>
+      <view class="date">{{todayStr}}</view>
+    </view>
+    <view class="welcome-right">
+      <view class="role-tag">{{userInfo.role === 'STUDENT' ? '学生' : (userInfo.role === 'STAFF' ? '教职工' : '管理员')}}</view>
+    </view>
+  </view>
+
+  <!-- 今日打卡卡片 -->
+  <view class="checkin-card" bindtap="goCheckin">
+    <view class="checkin-left">
+      <view class="checkin-title">{{checked ? '今日已打卡 ✓' : '今日还未打卡'}}</view>
+      <view class="checkin-sub" wx:if="{{lastRecord}}">
+        体温 {{lastRecord.temperature || '--'}}℃ · 步数 {{lastRecord.steps || 0}} · 睡眠 {{lastRecord.sleepHours || '--'}}h
+      </view>
+      <view class="checkin-sub" wx:else>点击进入健康打卡，记录今日健康状况</view>
+    </view>
+    <view class="checkin-arrow">›</view>
+  </view>
+
+  <!-- AI健康助手入口 -->
+  <view class="ai-entry" bindtap="goAiHealth">
+    <view class="ai-entry-left">
+      <view class="ai-entry-tag">AI</view>
+      <view class="ai-entry-info">
+        <view class="ai-entry-title">AI 健康助手</view>
+        <view class="ai-entry-sub">健康评分 · 状态分析 · 个性化建议</view>
+      </view>
+    </view>
+    <view class="checkin-arrow">›</view>
+  </view>
+
+  <!-- 功能入口（每个图标对应独立功能） -->
+  <view class="menu-grid">
+    <view class="menu-item" bindtap="goCheckin">
+      <view class="menu-icon health">📝</view>
+      <text>健康打卡</text>
+      <text class="menu-tip">录入今日数据</text>
+    </view>
+    <view class="menu-item" bindtap="goRecords">
+      <view class="menu-icon record">📋</view>
+      <text>健康记录</text>
+      <text class="menu-tip">查看历史打卡</text>
+    </view>
+    <view class="menu-item" bindtap="goTrend">
+      <view class="menu-icon trend">📈</view>
+      <text>趋势分析</text>
+      <text class="menu-tip">多指标曲线</text>
+    </view>
+    <view class="menu-item" bindtap="goProfile">
+      <view class="menu-icon profile">🩺</view>
+      <text>健康档案</text>
+      <text class="menu-tip">BMI/血型/病史</text>
+    </view>
+    <view class="menu-item" bindtap="goVaccine">
+      <view class="menu-icon vaccine">💉</view>
+      <text>我的疫苗</text>
+      <text class="menu-tip">接种记录</text>
+    </view>
+    <view class="menu-item" bindtap="goPhysical">
+      <view class="menu-icon exam">🩻</view>
+      <text>体检报告</text>
+      <text class="menu-tip">年度体检</text>
+    </view>
+  </view>
+
+  <!-- 公告 -->
+  <view class="card">
+    <view class="card-title">系统公告</view>
+    <view class="notice-item" wx:for="{{announcements}}" wx:key="announcementId">
+      <view class="notice-title">{{item.title}}</view>
+      <view class="notice-content">{{item.content}}</view>
+      <view class="notice-time">{{item.createTime}}</view>
+    </view>
+    <view class="empty" wx:if="{{announcements.length === 0}}">暂无公告</view>
+  </view>
+</view>

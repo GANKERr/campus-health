@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.UserMapper">
+
+    <resultMap id="UserMap" type="com.campus.health.entity.User">
+        <id column="USER_ID" property="userId"/>
+        <result column="OPENID" property="openid"/>
+        <result column="ACCOUNT" property="account"/>
+        <result column="PASSWORD" property="password"/>
+        <result column="USER_NAME" property="userName"/>
+        <result column="PHONE" property="phone"/>
+        <result column="ROLE" property="role"/>
+        <result column="STATUS" property="status"/>
+        <result column="AVATAR" property="avatar"/>
+        <result column="LOGIN_FAIL_COUNT" property="loginFailCount"/>
+        <result column="LOCK_TIME" property="lockTime"/>
+        <result column="LAST_LOGIN_TIME" property="lastLoginTime"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="UPDATE_TIME" property="updateTime"/>
+    </resultMap>
+
+    <select id="findById" resultMap="UserMap">
+        SELECT * FROM T_USER WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="findByAccount" resultMap="UserMap">
+        SELECT * FROM T_USER WHERE ACCOUNT = #{account}
+    </select>
+
+    <select id="findByPhone" resultMap="UserMap">
+        SELECT * FROM T_USER WHERE PHONE = #{phone}
+    </select>
+
+    <insert id="insert" parameterType="com.campus.health.entity.User">
+        <selectKey keyProperty="userId" resultType="long" order="BEFORE">
+            SELECT SEQ_USER_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_USER (USER_ID, OPENID, ACCOUNT, PASSWORD, USER_NAME, PHONE, ROLE, STATUS, AVATAR,
+                            LOGIN_FAIL_COUNT, LOCK_TIME, LAST_LOGIN_TIME, CREATE_TIME, UPDATE_TIME)
+        VALUES (#{userId}, #{openid}, #{account}, #{password}, #{userName}, #{phone}, #{role},
+                #{status}, #{avatar}, 0, #{lockTime}, #{lastLoginTime}, SYSTIMESTAMP, SYSTIMESTAMP)
+    </insert>
+
+    <update id="update" parameterType="com.campus.health.entity.User">
+        UPDATE T_USER
+        <set>
+            <if test="userName != null">USER_NAME = #{userName},</if>
+            <if test="phone != null">PHONE = #{phone},</if>
+            <if test="avatar != null">AVATAR = #{avatar},</if>
+            <if test="role != null">ROLE = #{role},</if>
+            UPDATE_TIME = SYSTIMESTAMP
+        </set>
+        WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE T_USER SET PASSWORD = #{password}, UPDATE_TIME = SYSTIMESTAMP WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updateLoginFail">
+        UPDATE T_USER
+        SET LOGIN_FAIL_COUNT = #{failCount},
+            LOCK_TIME = #{lockTime},
+            UPDATE_TIME = SYSTIMESTAMP
+        WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="resetLoginFail">
+        UPDATE T_USER SET LOGIN_FAIL_COUNT = 0, LOCK_TIME = NULL, UPDATE_TIME = SYSTIMESTAMP
+        WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updateLastLogin">
+        UPDATE T_USER SET LAST_LOGIN_TIME = #{time}, UPDATE_TIME = SYSTIMESTAMP WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE T_USER SET STATUS = #{status}, UPDATE_TIME = SYSTIMESTAMP WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updateOpenid">
+        UPDATE T_USER SET OPENID = #{openid}, UPDATE_TIME = SYSTIMESTAMP WHERE USER_ID = #{userId}
+    </update>
+
+    <!-- 管理端分页查询（Oracle 12c+ 行限制分页） -->
+    <select id="findPage" resultMap="UserMap">
+        SELECT * FROM (
+            SELECT u.*, ROWNUM AS rn FROM (
+                SELECT * FROM T_USER
+                <where>
+                    <if test="account != null and account != ''">AND ACCOUNT LIKE '%' || #{account} || '%'</if>
+                    <if test="userName != null and userName != ''">AND USER_NAME LIKE '%' || #{userName} || '%'</if>
+                    <if test="role != null and role != ''">AND ROLE = #{role}</if>
+                    <if test="status != null and status != ''">AND STATUS = #{status}</if>
+                </where>
+                ORDER BY CREATE_TIME DESC
+            ) u
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1) FROM T_USER
+        <where>
+            <if test="account != null and account != ''">AND ACCOUNT LIKE '%' || #{account} || '%'</if>
+            <if test="userName != null and userName != ''">AND USER_NAME LIKE '%' || #{userName} || '%'</if>
+            <if test="role != null and role != ''">AND ROLE = #{role}</if>
+            <if test="status != null and status != ''">AND STATUS = #{status}</if>
+        </where>
+    </select>
+
+    <select id="countByRole" resultType="java.util.Map">
+        SELECT ROLE AS "role", COUNT(1) AS "cnt" FROM T_USER GROUP BY ROLE
+    </select>
+
+    <update id="clearExpiredLock">
+        UPDATE T_USER SET LOGIN_FAIL_COUNT = 0, LOCK_TIME = NULL, UPDATE_TIME = SYSTIMESTAMP
+        WHERE LOCK_TIME IS NOT NULL AND LOCK_TIME &lt; #{beforeTime}
+    </update>
+
+</mapper>

@@ -1,0 +1,57 @@
+<!-- pages/mine/mine.wxml 我的页 -->
+<view class="mine">
+  <!-- 用户信息头部 -->
+  <view class="mine-header">
+    <view class="avatar">👤</view>
+    <view class="user-info">
+      <view class="user-name">{{userInfo.userName}}</view>
+      <view class="user-meta">{{util.roleName(userInfo.role)}} · {{userInfo.account}}</view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="card menu-list">
+    <view class="menu-row" bindtap="goProfile">
+      <text class="menu-icon">📋</text>
+      <text class="menu-text">健康档案</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="goVaccine">
+      <text class="menu-icon">💉</text>
+      <text class="menu-text">我的疫苗</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="goPhysical">
+      <text class="menu-icon">🩺</text>
+      <text class="menu-text">体检报告</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="goNotice">
+      <text class="menu-icon">🔔</text>
+      <text class="menu-text">消息中心</text>
+      <view class="badge" wx:if="{{unreadCount > 0}}">{{unreadCount}}</view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="changePassword">
+      <text class="menu-icon">🔒</text>
+      <text class="menu-text">修改密码</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" wx:if="{{isAdmin}}" bindtap="goAdmin">
+      <text class="menu-icon">🛡️</text>
+      <text class="menu-text">管理员控制台</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 手机号信息 -->
+  <view class="card contact-card">
+    <view class="menu-row">
+      <text class="menu-icon">📱</text>
+      <text class="menu-text">手机号</text>
+      <text class="contact-phone">{{userInfo.phone}}</text>
+    </view>
+  </view>
+
+  <button class="btn-plain logout-btn" bindtap="logout">退出登录</button>
+</view>

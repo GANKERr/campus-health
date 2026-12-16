@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.HealthProfileMapper">
+
+    <resultMap id="ProfileMap" type="com.campus.health.entity.HealthProfile">
+        <id column="PROFILE_ID" property="profileId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="HEIGHT" property="height"/>
+        <result column="WEIGHT" property="weight"/>
+        <result column="BMI" property="bmi"/>
+        <result column="BLOOD_TYPE" property="bloodType"/>
+        <result column="ALLERGY" property="allergy"/>
+        <result column="MEDICAL_HISTORY" property="medicalHistory"/>
+        <result column="EMERGENCY_CONTACT" property="emergencyContact"/>
+        <result column="EMERGENCY_PHONE" property="emergencyPhone"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="UPDATE_TIME" property="updateTime"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="ProfileMap">
+        SELECT * FROM T_HEALTH_PROFILE WHERE USER_ID = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.campus.health.entity.HealthProfile">
+        <selectKey keyProperty="profileId" resultType="long" order="BEFORE">
+            SELECT SEQ_PROFILE_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_HEALTH_PROFILE (PROFILE_ID, USER_ID, HEIGHT, WEIGHT, BMI, BLOOD_TYPE, ALLERGY,
+                                      MEDICAL_HISTORY, EMERGENCY_CONTACT, EMERGENCY_PHONE, CREATE_TIME, UPDATE_TIME)
+        VALUES (#{profileId}, #{userId}, #{height}, #{weight}, #{bmi}, #{bloodType}, #{allergy},
+                #{medicalHistory}, #{emergencyContact}, #{emergencyPhone}, SYSTIMESTAMP, SYSTIMESTAMP)
+    </insert>
+
+    <update id="update" parameterType="com.campus.health.entity.HealthProfile">
+        UPDATE T_HEALTH_PROFILE
+        SET HEIGHT = #{height},
+            WEIGHT = #{weight},
+            BMI = #{bmi},
+            BLOOD_TYPE = #{bloodType},
+            ALLERGY = #{allergy},
+            MEDICAL_HISTORY = #{medicalHistory},
+            EMERGENCY_CONTACT = #{emergencyContact},
+            EMERGENCY_PHONE = #{emergencyPhone},
+            UPDATE_TIME = SYSTIMESTAMP
+        WHERE USER_ID = #{userId}
+    </update>
+
+</mapper>

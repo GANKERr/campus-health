@@ -1,0 +1,44 @@
+# ============================================================
+# 配置模板：复制为 jdbc.properties 后填写真实值
+# 注意：jdbc.properties 已被 .gitignore 排除，切勿提交到仓库
+# ============================================================
+
+# ==================== 数据库连接配置 ====================
+jdbc.driver=oracle.jdbc.OracleDriver
+# 连接串说明：
+#   Oracle 21c XE（单机版）默认 PDB 服务名为 XEPDB1，请使用：
+#     jdbc:oracle:thin:@//localhost:1521/XEPDB1
+#   Oracle 19c/21c 多租户环境（自建 PDB）按实际 PDB 名替换：
+#     jdbc:oracle:thin:@//localhost:1521/ORCLPDB1
+#   Oracle 11g/单实例 SID 方式：
+#     jdbc:oracle:thin:@localhost:1521:XE
+jdbc.url=jdbc:oracle:thin:@//localhost:1521/XEPDB1
+jdbc.username=health
+jdbc.password=＜在此填写：见部署运行说明＞
+# 连接池参数
+jdbc.initialSize=5
+jdbc.minIdle=5
+jdbc.maxActive=50
+jdbc.maxWait=60000
+jdbc.validationQuery=SELECT 1 FROM DUAL
+
+# ==================== 服务配置 ====================
+server.port=8080
+server.contextPath=/api
+
+# ==================== JWT 配置 ====================
+jwt.secret=＜在此填写：见部署运行说明＞
+jwt.expireHours=24
+
+# ==================== 登录安全配置 ====================
+login.maxFailCount=5
+login.lockMinutes=30
+
+# ==================== AI 服务地址 ====================
+ai.service.url=http://localhost:5000
+ai.service.enabled=true
+
+# ==================== 定时任务开关 ====================
+task.checkinRemindHour=8
+# 未打卡自动补录：true 开启 / false 关闭（每日 22:00 检查当天打卡情况）
+task.autoCheckinEnabled=true

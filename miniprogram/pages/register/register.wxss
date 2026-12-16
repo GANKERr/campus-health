@@ -1,0 +1,36 @@
+/* pages/register/register.wxss 注册页样式 */
+.page {
+  padding: 30rpx;
+}
+
+.page-header {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #2E8B57;
+  text-align: center;
+  margin: 40rpx 0;
+}
+
+.role-group {
+  flex: 1;
+  display: flex;
+}
+
+.role-item {
+  padding: 10rpx 36rpx;
+  border: 2rpx solid #d8d8d8;
+  border-radius: 32rpx;
+  margin-right: 20rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.role-item.active {
+  border-color: #2E8B57;
+  color: #2E8B57;
+  background: #e8f5e9;
+}
+
+.submit-btn {
+  margin-top: 40rpx;
+}

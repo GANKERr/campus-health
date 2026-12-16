@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康数据 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="userName" placeholder="姓名/学号">
+          <input type="date" id="startDate">
+          <span>至</span>
+          <input type="date" id="endDate">
+          <select id="isAbnormal">
+            <option value="">全部状态</option>
+            <option value="0">正常</option>
+            <option value="1">异常</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadData(1)">查询</button>
+          <button class="btn btn-plain" onclick="exportCsv()">导出CSV</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>日期</th>
+              <th>体温(℃)</th>
+              <th>步数</th>
+              <th>睡眠(h)</th>
+              <th>心率</th>
+              <th>血压</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('records');
+
+    let currentPage = 1;
+    let lastQuery = {};
+
+    async function loadData(page) {
+      currentPage = page;
+      lastQuery = {
+        pageNum: page,
+        pageSize: 15,
+        userName: document.getElementById('userName').value.trim(),
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        isAbnormal: document.getElementById('isAbnormal').value
+      };
+      const params = new URLSearchParams(
+        Object.fromEntries(Object.entries(lastQuery).filter(([, v]) => v !== ''))
+      );
+      try {
+        const data = await api('/record/admin/page?' + params.toString());
+        renderTable(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderTable(data) {
+      const rows = (data.list || []).map(r => `
+        <tr>
+          <td>${r.recordId}</td>
+          <td>${r.account}</td>
+          <td>${r.userName}</td>
+          <td>${fmtDay(r.recordDate)}</td>
+          <td>${r.temperature ?? '--'}</td>
+          <td>${r.steps ?? '--'}</td>
+          <td>${r.sleepHours ?? '--'}</td>
+          <td>${r.heartRate ?? '--'}</td>
+          <td>${r.sbp ? r.sbp + '/' + r.dbp : '--'}</td>
+          <td><span class="tag ${r.isAbnormal === '1' ? 'tag-red' : 'tag-green'}">
+            ${r.isAbnormal === '1' ? '异常' : '正常'}</span></td>
+        </tr>`).join('');
+
+      document.getElementById('tableBody').innerHTML =
+        rows || '<tr><td colspan="10" class="empty-tip">暂无数据</td></tr>';
+      document.getElementById('pagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadData');
+    }
+
+    function exportCsv() {
+      const headers = ['记录ID', '学号', '姓名', '日期', '体温', '步数', '睡眠', '心率', '收缩压', '舒张压', '状态'];
+      const lines = (document.querySelectorAll('#tableBody tr')).length
+        ? Array.from(document.querySelectorAll('#tableBody tr')).map(tr =>
+            Array.from(tr.children).map(td => td.textContent.replace(/\s+/g, ' ').trim()).join(','))
+        : [];
+      downloadFile('健康数据.csv', headers.join(',') + '\n' + lines.join('\n'));
+    }
+
+    loadData(1);
+  </script>
+</body>
+</html>

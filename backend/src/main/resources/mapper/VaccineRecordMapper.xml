@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.VaccineRecordMapper">
+
+    <resultMap id="VaccineMap" type="com.campus.health.entity.VaccineRecord">
+        <id column="VACCINE_ID" property="vaccineId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="VACCINE_NAME" property="vaccineName"/>
+        <result column="BATCH_NO" property="batchNo"/>
+        <result column="DOSE_DATE" property="doseDate"/>
+        <result column="INSTITUTION" property="institution"/>
+        <result column="DOSE_NUM" property="doseNum"/>
+        <result column="ADVERSE_REACTION" property="adverseReaction"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="USER_NAME" property="userName"/>
+        <result column="ACCOUNT" property="account"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.campus.health.entity.VaccineRecord">
+        <selectKey keyProperty="vaccineId" resultType="long" order="BEFORE">
+            SELECT SEQ_VACCINE_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_VACCINE_RECORD (VACCINE_ID, USER_ID, VACCINE_NAME, BATCH_NO, DOSE_DATE,
+                                      INSTITUTION, DOSE_NUM, ADVERSE_REACTION, CREATE_TIME)
+        VALUES (#{vaccineId}, #{userId}, #{vaccineName}, #{batchNo}, #{doseDate},
+                #{institution}, #{doseNum}, #{adverseReaction}, SYSTIMESTAMP)
+    </insert>
+
+    <select id="findByUnique" resultMap="VaccineMap">
+        SELECT * FROM T_VACCINE_RECORD
+        WHERE USER_ID = #{userId} AND VACCINE_NAME = #{vaccineName} AND DOSE_NUM = #{doseNum}
+    </select>
+
+    <select id="findByUserId" resultMap="VaccineMap">
+        SELECT * FROM T_VACCINE_RECORD WHERE USER_ID = #{userId} ORDER BY DOSE_DATE DESC
+    </select>
+
+    <select id="findAdminPage" resultMap="VaccineMap">
+        SELECT * FROM (
+            SELECT r.*, ROWNUM AS rn FROM (
+                SELECT r.*, u.USER_NAME, u.ACCOUNT
+                FROM T_VACCINE_RECORD r
+                JOIN T_USER u ON r.USER_ID = u.USER_ID
+                <where>
+                    <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                        OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+                    <if test="vaccineName != null and vaccineName != ''">AND r.VACCINE_NAME LIKE '%' || #{vaccineName} || '%'</if>
+                </where>
+                ORDER BY r.DOSE_DATE DESC
+            ) r
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM T_VACCINE_RECORD r
+        JOIN T_USER u ON r.USER_ID = u.USER_ID
+        <where>
+            <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+            <if test="vaccineName != null and vaccineName != ''">AND r.VACCINE_NAME LIKE '%' || #{vaccineName} || '%'</if>
+        </where>
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM T_VACCINE_RECORD WHERE VACCINE_ID = #{vaccineId}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(1) FROM T_VACCINE_RECORD
+    </select>
+
+</mapper>

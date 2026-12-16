@@ -1,0 +1,23 @@
+/* pages/checkin/checkin.wxss 健康打卡页样式 */
+.page {
+  padding: 30rpx;
+}
+
+.date-picker {
+  color: #333333;
+}
+
+.tip {
+  font-size: 24rpx;
+  color: #999999;
+  padding: 0 10rpx;
+}
+
+.submit-btn {
+  margin-top: 30rpx;
+}
+
+/* 提交中禁用态：防止用户连续点击造成并发提交（BUG-006） */
+.btn-disabled {
+  opacity: 0.6;
+}

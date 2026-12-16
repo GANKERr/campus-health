@@ -1,0 +1,50 @@
+<!-- pages/profile/profile.wxml 健康档案页 -->
+<view class="page">
+  <!-- BMI 展示 -->
+  <view class="bmi-card">
+    <view class="bmi-value" wx:if="{{bmi}}">{{bmi}}</view>
+    <view class="bmi-value empty-bmi" wx:else>--</view>
+    <view class="bmi-label">BMI 指数</view>
+    <view class="bmi-level" wx:if="{{bmiLevel}}">
+      {{bmiLevel === '正常' ? '✓' : '⚠️'}} {{bmiLevel}}
+    </view>
+    <view class="bmi-tip">正常范围 18.5 ~ 23.9</view>
+  </view>
+
+  <view class="card">
+    <view class="form-item">
+      <text class="form-label">身高（cm）*</text>
+      <input class="form-value" type="digit" placeholder="50 ~ 250" value="{{height}}" bindinput="onHeight" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">体重（kg）*</text>
+      <input class="form-value" type="digit" placeholder="20 ~ 300" value="{{weight}}" bindinput="onWeight" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">血型</text>
+      <picker range="{{bloodTypes}}" value="{{bloodTypeIndex}}" bindchange="onBloodType">
+        <view class="form-value {{bloodType ? '' : 'placeholder'}}">
+          {{bloodType ? util.bloodTypeName(bloodType) : '请选择血型'}} ▾
+        </view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">过敏史</text>
+      <input class="form-value" placeholder="无或多项，逗号分隔" value="{{allergy}}" bindinput="onAllergy" maxlength="500" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">既往病史</text>
+      <input class="form-value" placeholder="选填" value="{{medicalHistory}}" bindinput="onMedical" maxlength="500" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">紧急联系人*</text>
+      <input class="form-value" placeholder="姓名" value="{{emergencyContact}}" bindinput="onContact" maxlength="50" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">联系人电话</text>
+      <input class="form-value" type="number" placeholder="联系电话" value="{{emergencyPhone}}" bindinput="onContactPhone" maxlength="11" />
+    </view>
+  </view>
+
+  <button class="btn-primary submit-btn" bindtap="handleSave">保存健康档案</button>
+</view>

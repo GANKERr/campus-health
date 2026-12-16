@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>疫苗管理 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="userName" placeholder="姓名/学号">
+          <input type="text" id="vaccineName" placeholder="疫苗名称">
+          <button class="btn btn-primary" onclick="loadData(1)">查询</button>
+          <button class="btn btn-primary" onclick="openModal('addModal')">＋ 登记接种记录</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>疫苗名称</th>
+              <th>批次号</th>
+              <th>接种日期</th>
+              <th>剂次</th>
+              <th>接种机构</th>
+              <th>不良反应</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增弹窗 -->
+  <div class="modal-mask" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+    <div class="modal">
+      <h3>登记疫苗接种记录</h3>
+      <div class="form-group">
+        <label>学号/工号（用于查找用户）</label>
+        <input type="text" id="searchAccount" placeholder="输入学号/工号查询">
+        <button class="btn btn-plain" style="margin-top:8px" onclick="searchUser()">查询用户</button>
+        <div id="userResult" style="margin-top:8px;font-size:13px;color:#2E8B57"></div>
+      </div>
+      <div class="form-group">
+        <label>疫苗名称 *</label>
+        <input type="text" id="fVaccineName" placeholder="如：新冠疫苗">
+      </div>
+      <div class="form-group">
+        <label>批次号 *</label>
+        <input type="text" id="fBatchNo" placeholder="如：BT20240601">
+      </div>
+      <div class="form-group">
+        <label>接种日期 *</label>
+        <input type="date" id="fDoseDate">
+      </div>
+      <div class="form-group">
+        <label>接种机构 *</label>
+        <input type="text" id="fInstitution" value="校医院">
+      </div>
+      <div class="form-group">
+        <label>接种剂次 *</label>
+        <select id="fDoseNum">
+          <option value="1">第1剂</option>
+          <option value="2">第2剂</option>
+          <option value="3">第3剂</option>
+          <option value="4">加强针</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>不良反应</label>
+        <input type="text" id="fAdverse" placeholder="选填">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-plain" onclick="closeModal('addModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitAdd()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('vaccines');
+
+    let currentPage = 1;
+    let selectedUserId = null;
+
+    async function loadData(page) {
+      currentPage = page;
+      const params = new URLSearchParams({
+        pageNum: page,
+        pageSize: 10,
+        userName: document.getElementById('userName').value.trim(),
+        vaccineName: document.getElementById('vaccineName').value.trim()
+      });
+      try {
+        const data = await api('/vaccine/admin/page?' + params.toString());
+        renderTable(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderTable(data) {
+      const rows = (data.list || []).map(v => `
+        <tr>
+          <td>${v.vaccineId}</td>
+          <td>${v.account}</td>
+          <td>${v.userName}</td>
+          <td>${v.vaccineName}</td>
+          <td>${v.batchNo}</td>
+          <td>${fmtDay(v.doseDate)}</td>
+          <td><span class="tag tag-blue">第${v.doseNum}剂${v.doseNum === 4 ? '（加强）' : ''}</span></td>
+          <td>${v.institution}</td>
+          <td>${v.adverseReaction || '—'}</td>
+          <td><button class="btn btn-danger" onclick="remove(${v.vaccineId})">删除</button></td>
+        </tr>`).join('');
+
+      document.getElementById('tableBody').innerHTML =
+        rows || '<tr><td colspan="10" class="empty-tip">暂无数据</td></tr>';
+      document.getElementById('pagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadData');
+    }
+
+    async function searchUser() {
+      const account = document.getElementById('searchAccount').value.trim();
+      if (!account) { toast('请输入学号/工号'); return; }
+      try {
+        const u = await api('/vaccine/admin/user?account=' + encodeURIComponent(account));
+        selectedUserId = u.userId;
+        document.getElementById('userResult').textContent =
+          `已选择：${u.userName}（${u.account}）`;
+      } catch (e) {
+        selectedUserId = null;
+        document.getElementById('userResult').textContent = '';
+        toast(e.message);
+      }
+    }
+
+    async function submitAdd() {
+      if (!selectedUserId) { toast('请先查询并选择用户'); return; }
+      const vaccineName = document.getElementById('fVaccineName').value.trim();
+      const batchNo = document.getElementById('fBatchNo').value.trim();
+      const doseDate = document.getElementById('fDoseDate').value;
+      const institution = document.getElementById('fInstitution').value.trim();
+      if (!vaccineName || !batchNo || !doseDate || !institution) {
+        toast('请填写完整信息');
+        return;
+      }
+      try {
+        await api('/vaccine/admin/add', 'POST', {
+          userId: selectedUserId,
+          vaccineName,
+          batchNo,
+          doseDate,
+          institution,
+          doseNum: parseInt(document.getElementById('fDoseNum').value),
+          adverseReaction: document.getElementById('fAdverse').value.trim() || null
+        });
+        toast('登记成功');
+        closeModal('addModal');
+        // 重置表单
+        ['searchAccount', 'fVaccineName', 'fBatchNo', 'fDoseDate', 'fAdverse'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el.tagName === 'INPUT') el.value = '';
+        });
+        selectedUserId = null;
+        document.getElementById('userResult').textContent = '';
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function remove(id) {
+      if (!confirm('确定删除该接种记录吗？')) return;
+      try {
+        await api('/vaccine/admin/' + id, 'DELETE');
+        toast('删除成功');
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    loadData(1);
+  </script>
+</body>
+</html>

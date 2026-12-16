@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="login-body">
+  <div class="login-box">
+    <h1>🏥 校园健康管理系统</h1>
+    <div class="sub">管理后台登录</div>
+    <div class="form-group">
+      <label>学号/工号</label>
+      <input type="text" id="account" placeholder="请输入管理员账号（admin）">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="password" id="password" placeholder="请输入密码">
+    </div>
+    <button class="btn btn-primary login-btn" onclick="handleLogin()">登 录</button>
+    <div class="login-tip">默认账号：admin / Admin@123456</div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    // 已登录直接跳转
+    if (localStorage.getItem('adminToken')) {
+      location.href = 'dashboard.html';
+    }
+
+    async function handleLogin() {
+      const account = document.getElementById('account').value.trim();
+      const password = document.getElementById('password').value;
+      if (!account || !password) {
+        toast('请输入账号和密码');
+        return;
+      }
+      try {
+        const data = await api('/auth/login', 'POST', { account, password });
+        if (data.user.role !== 'ADMIN') {
+          toast('该账号不是管理员账号');
+          return;
+        }
+        localStorage.setItem('adminToken', data.token);
+        localStorage.setItem('adminUser', JSON.stringify(data.user));
+        toast('登录成功');
+        setTimeout(() => location.href = 'dashboard.html', 500);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    document.getElementById('password').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.OperationLogMapper">
+
+    <resultMap id="LogMap" type="com.campus.health.entity.OperationLog">
+        <id column="LOG_ID" property="logId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="OPERATOR" property="operator"/>
+        <result column="ACTION" property="action"/>
+        <result column="DETAIL" property="detail"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.campus.health.entity.OperationLog">
+        <selectKey keyProperty="logId" resultType="long" order="BEFORE">
+            SELECT SEQ_LOG_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_OPERATION_LOG (LOG_ID, USER_ID, OPERATOR, ACTION, DETAIL, CREATE_TIME)
+        VALUES (#{logId}, #{userId}, #{operator}, #{action}, #{detail}, SYSTIMESTAMP)
+    </insert>
+
+    <select id="findPage" resultMap="LogMap">
+        SELECT * FROM (
+            SELECT l.*, ROWNUM AS rn FROM (
+                SELECT * FROM T_OPERATION_LOG ORDER BY CREATE_TIME DESC
+            ) l
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1) FROM T_OPERATION_LOG
+    </select>
+
+</mapper>

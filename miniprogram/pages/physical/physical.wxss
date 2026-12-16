@@ -1,0 +1,84 @@
+/* pages/physical/physical.wxss 体检报告页样式 */
+.page {
+  padding: 30rpx;
+}
+
+.year-tabs {
+  display: flex;
+  margin-bottom: 24rpx;
+}
+
+.year-tab {
+  padding: 12rpx 40rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: #666666;
+  background: #ffffff;
+  margin-right: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.year-tab.active {
+  background: #2E8B57;
+  color: #ffffff;
+}
+
+.exam-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exam-year {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2E8B57;
+}
+
+.exam-meta {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 12rpx;
+}
+
+.exam-conclusion {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #555555;
+  background: #f5f7fa;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+}
+
+.item-head, .item-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+}
+
+.item-head {
+  color: #999999;
+  border-bottom: 1rpx solid #f0f0f0;
+  font-size: 24rpx;
+}
+
+.item-row {
+  border-bottom: 1rpx solid #f8f8f8;
+  color: #333333;
+}
+
+.item-row:last-child { border-bottom: none; }
+
+.col-name { width: 140rpx; }
+.col-value { width: 200rpx; }
+.col-ref { width: 200rpx; color: #888888; font-size: 24rpx; }
+.col-status { flex: 1; }
+
+.abnormal { color: #e53935; font-weight: 600; }
+.normal { color: #2E8B57; }
+
+.empty-sub {
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}

@@ -1,0 +1,71 @@
+<!-- pages/records/records.wxml 健康记录页 -->
+<view class="page-wrap">
+  <!-- 自定义导航栏（tab 页系统不提供返回键，这里自绘一个） -->
+  <view class="nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="nav-arrow"></view>
+      </view>
+      <view class="nav-title">健康记录</view>
+    </view>
+  </view>
+
+  <view class="page">
+    <!-- 查询条件 -->
+    <view class="card filter-card">
+      <view class="filter-row">
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDate">
+          <view class="date-box">开始：{{startDate}}</view>
+        </picker>
+        <text class="to">至</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDate">
+          <view class="date-box">结束：{{endDate}}</view>
+        </picker>
+      </view>
+      <view class="filter-row status-row">
+        <view class="status-tab {{isAbnormal === '' ? 'active' : ''}}" data-value="" bindtap="onAbnormal">全部</view>
+        <view class="status-tab {{isAbnormal === '0' ? 'active' : ''}}" data-value="0" bindtap="onAbnormal">正常</view>
+        <view class="status-tab {{isAbnormal === '1' ? 'active' : ''}}" data-value="1" bindtap="onAbnormal">异常</view>
+      </view>
+      <view class="filter-tip">选择开始/结束日期后自动筛选，下方列表与趋势图同步显示该范围内的全部打卡记录</view>
+    </view>
+
+    <!-- 折线图 -->
+    <view class="card">
+      <view class="card-title">趋势图表</view>
+      <view class="chart-type-row">
+        <view class="chart-type {{chartType === 'temperature' ? 'active' : ''}}" data-value="temperature" bindtap="onChartType">体温</view>
+        <view class="chart-type {{chartType === 'steps' ? 'active' : ''}}" data-value="steps" bindtap="onChartType">步数</view>
+        <view class="chart-type {{chartType === 'sleepHours' ? 'active' : ''}}" data-value="sleepHours" bindtap="onChartType">睡眠</view>
+        <view class="chart-type {{chartType === 'heartRate' ? 'active' : ''}}" data-value="heartRate" bindtap="onChartType">心率</view>
+      </view>
+      <canvas type="2d" id="trendChart" class="trend-canvas" style="width:100%;height:420rpx;"></canvas>
+    </view>
+
+    <!-- 记录列表 -->
+    <view class="card">
+      <view class="card-title">打卡记录（共{{total}}条）</view>
+      <view class="record-item" wx:for="{{list}}" wx:key="recordId">
+        <view class="record-head">
+          <text class="record-date">{{item.recordDateStr}}</text>
+          <text class="tag {{item.isAbnormal === '1' ? 'tag-abnormal' : 'tag-normal'}}">
+            {{item.isAbnormal === '1' ? '异常' : '正常'}}
+          </text>
+        </view>
+        <view class="record-body">
+          <text>体温 {{item.temperature || '--'}}℃</text>
+          <text>步数 {{item.steps || 0}}</text>
+          <text>睡眠 {{item.sleepHours || '--'}}h</text>
+          <text>心率 {{item.heartRate || '--'}}</text>
+        </view>
+        <view class="record-abnormal" wx:if="{{item.isAbnormal === '1'}}">
+          ⚠️ {{item.abnormalDesc}}
+        </view>
+      </view>
+      <view class="empty" wx:if="{{list.length === 0}}">所选时间范围内暂无记录</view>
+      <view class="load-more" wx:if="{{list.length > 0 && hasMore}}" bindtap="onLoadMore">加载更多</view>
+    </view>
+
+    <button class="btn-primary bottom-btn" bindtap="goCheckin">＋ 今日打卡</button>
+  </view>
+</view>

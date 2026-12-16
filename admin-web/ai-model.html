@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 模型管理 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <!-- 服务状态 -->
+      <div class="card">
+        <div class="card-head">
+          <h3>🤖 AI 服务与模型状态</h3>
+          <button class="btn btn-primary" id="runBtn" onclick="runAnalyze()">▶ 手动触发全校分析</button>
+        </div>
+        <div class="stat-grid" style="margin-bottom:0">
+          <div class="stat-card"><div class="num" id="srvStatus">--</div><div class="label">服务状态</div></div>
+          <div class="stat-card"><div class="num" id="srvUrl">--</div><div class="label">服务地址</div></div>
+          <div class="stat-card"><div class="num" id="mdlVersion">--</div><div class="label">模型版本</div></div>
+          <div class="stat-card"><div class="num" id="mdlTrees">--</div><div class="label">孤立森林子树数</div></div>
+        </div>
+        <p style="color:#888;font-size:12px;margin-top:14px" id="srvDesc">
+          说明：AI 服务为本地 Python(Flask) 微服务（ai-service），每日 02:00 自动批量分析；可点击上方按钮手动触发全校分析。
+        </p>
+      </div>
+
+      <!-- 近7天汇总 -->
+      <div class="card">
+        <h3>📈 近 7 天 AI 分析汇总</h3>
+        <div class="stat-grid" style="margin-bottom:0">
+          <div class="stat-card"><div class="num" id="sumTotal">--</div><div class="label">分析人次</div></div>
+          <div class="stat-card"><div class="num" style="color:#2E8B57" id="sumNormal">--</div><div class="label">正常</div></div>
+          <div class="stat-card"><div class="num" style="color:#f57c00" id="sumWarning">--</div><div class="label">预警</div></div>
+          <div class="stat-card"><div class="num" style="color:#e53935" id="sumAbnormal">--</div><div class="label">异常</div></div>
+        </div>
+      </div>
+
+      <!-- 预警日志 -->
+      <div class="card">
+        <div class="filter-bar">
+          <select id="statusFilter" onchange="loadLogs(1)">
+            <option value="">全部状态</option>
+            <option value="WARNING">预警</option>
+            <option value="ABNORMAL">异常</option>
+            <option value="NORMAL">正常</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadLogs(1)">查询</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>分析日期</th>
+              <th>评分</th>
+              <th>状态</th>
+              <th>预警项</th>
+              <th>建议</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+        <div id="logPagination"></div>
+      </div>
+
+      <!-- 健康咨询记录 -->
+      <div class="card">
+        <div class="card-head">
+          <h3>💬 健康咨询记录（大模型问答）</h3>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="chatKeyword" placeholder="按学号/姓名搜索" style="max-width:220px">
+          <button class="btn btn-primary" onclick="loadChats(1)">查询</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>时间</th>
+              <th>来源</th>
+              <th>用户提问</th>
+              <th>AI 答复</th>
+            </tr>
+          </thead>
+          <tbody id="chatBody"></tbody>
+        </table>
+        <div id="chatPagination"></div>
+        <p style="color:#888;font-size:12px;margin-top:12px">
+          说明：小程序「AI 健康咨询」为 DeepSeek 大模型回复（结合本人健康档案与近30天打卡）；当大模型不可用时自动降级为内置知识库（来源=知识库）。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('ai-model');
+
+    let logPage = 1;
+    let chatPage = 1;
+
+    async function loadModel() {
+      try {
+        const d = await api('/ai/admin/model');
+        const el = (id, val, color) => {
+          const n = document.getElementById(id);
+          n.textContent = val;
+          if (color) n.style.color = color;
+        };
+        if (d.status === 'UP') {
+          el('srvStatus', '运行中', '#2E8B57');
+          el('srvDesc', '✅ Python AI 服务正常，孤立森林模型已加载，支持手动触发全校分析。');
+        } else if (d.status === 'DISABLED') {
+          el('srvStatus', '已停用', '#f57c00');
+          el('srvDesc', '⚠️ AI 服务未启用（jdbc.properties → ai.service.enabled=false）。');
+        } else {
+          el('srvStatus', '连接失败', '#e53935');
+          el('srvDesc', '❌ ' + (d.message || 'AI 服务无法访问，请确认 ai-service 已启动。'));
+        }
+        el('srvUrl', (d.serviceUrl || '').replace('http://', ''));
+        el('mdlVersion', d.modelVersion || '--');
+        el('mdlTrees', d.nEstimators != null ? d.nEstimators : '--');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function loadSummary() {
+      try {
+        const d = await api('/ai/admin/summary');
+        document.getElementById('sumTotal').textContent = d.total;
+        document.getElementById('sumNormal').textContent = d.normal;
+        document.getElementById('sumWarning').textContent = d.warning;
+        document.getElementById('sumAbnormal').textContent = d.abnormal;
+      } catch (e) { /* 无分析数据不提示 */ }
+    }
+
+    async function loadLogs(page) {
+      logPage = page;
+      const status = document.getElementById('statusFilter').value;
+      const params = new URLSearchParams({ pageNum: page, pageSize: 10 });
+      if (status) params.set('status', status);
+      try {
+        const data = await api('/ai/admin/alert/page?' + params.toString());
+        renderLogs(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function statusHtml(status) {
+      if (status === 'ABNORMAL') return '<span class="tag tag-danger">异常</span>';
+      if (status === 'WARNING') return '<span class="tag tag-warn">预警</span>';
+      return '<span class="tag tag-ok">正常</span>';
+    }
+
+    function renderLogs(data) {
+      const list = data.list || [];
+      const body = document.getElementById('logBody');
+      if (list.length === 0) {
+        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999">暂无分析记录（每日 02:00 自动分析，或点击上方按钮手动触发）</td></tr>';
+      } else {
+        body.innerHTML = list.map((r) => `
+          <tr>
+            <td>${r.analysisId}</td>
+            <td>${r.account || '--'}</td>
+            <td>${r.userName || '--'}</td>
+            <td>${fmtDay(r.analyzeDate)}</td>
+            <td><b>${r.score != null ? r.score : '--'}</b></td>
+            <td>${statusHtml(r.status)}</td>
+            <td style="max-width:260px;font-size:12px">${r.warnItems || '<span style="color:#bbb">—</span>'}</td>
+            <td style="max-width:280px;font-size:12px;color:#666">${(r.suggestion || '').slice(0, 60)}${(r.suggestion || '').length > 60 ? '…' : ''}</td>
+          </tr>`).join('');
+      }
+      document.getElementById('logPagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadLogs');
+    }
+
+    async function runAnalyze() {
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true;
+      btn.textContent = '分析中...';
+      try {
+        const d = await api('/ai/admin/run', 'POST');
+        if (d.ok) {
+          toast(`分析完成：共 ${d.total} 人（正常${d.normal} / 预警${d.warning} / 异常${d.abnormal}）`);
+          loadSummary();
+          loadLogs(1);
+          loadModel();
+        } else {
+          toast(d.message || '分析失败');
+        }
+      } catch (e) {
+        toast(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '▶ 手动触发全校分析';
+      }
+    }
+
+    // ---------- 健康咨询记录 ----------
+    async function loadChats(page) {
+      chatPage = page;
+      const keyword = document.getElementById('chatKeyword').value.trim();
+      const params = new URLSearchParams({ pageNum: page, pageSize: 10 });
+      if (keyword) params.set('keyword', keyword);
+      try {
+        const data = await api('/ai/admin/chat/page?' + params.toString());
+        renderChats(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function sourceHtml(source) {
+      if (source === 'LLM') return '<span class="tag tag-ok">大模型</span>';
+      if (source === 'KB') return '<span class="tag tag-warn">知识库</span>';
+      return '<span class="tag">--</span>';
+    }
+
+    function renderChats(data) {
+      const list = data.list || [];
+      const body = document.getElementById('chatBody');
+      if (list.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999">暂无咨询记录（学生在小程序「AI 健康咨询」提问后产生）</td></tr>';
+      } else {
+        body.innerHTML = list.map((r) => `
+          <tr>
+            <td>${r.chatId}</td>
+            <td>${r.account || '--'}</td>
+            <td>${r.userName || '--'}</td>
+            <td>${fmtDate(r.createTime)}</td>
+            <td>${sourceHtml(r.source)}${r.model ? '<div style="font-size:11px;color:#999;margin-top:2px">' + r.model + '</div>' : ''}</td>
+            <td style="max-width:220px;font-size:12px">${esc(r.question)}</td>
+            <td style="max-width:360px;font-size:12px;color:#666">${esc((r.answer || '').slice(0, 120))}${(r.answer || '').length > 120 ? '…' : ''}</td>
+          </tr>`).join('');
+      }
+      document.getElementById('chatPagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadChats');
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    loadModel();
+    loadSummary();
+    loadLogs(1);
+    loadChats(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!-- pages/login/login.wxml 登录页 -->
+<view class="login-page">
+  <view class="login-header">
+    <view class="logo">🏥</view>
+    <view class="app-name">校园健康管理系统</view>
+    <view class="app-slogan">守护校园健康，从每一天开始</view>
+  </view>
+
+  <view class="login-form">
+    <view class="input-group">
+      <text class="input-icon">👤</text>
+      <input class="input" placeholder="请输入学号/工号" value="{{account}}"
+             bindinput="onAccountInput" maxlength="12" />
+    </view>
+    <view class="input-group">
+      <text class="input-icon">🔒</text>
+      <input class="input" placeholder="请输入密码" password value="{{password}}"
+             bindinput="onPasswordInput" maxlength="20" />
+    </view>
+
+    <button class="btn-primary login-btn" bindtap="handleLogin">登 录</button>
+    <button class="btn-plain login-btn" bindtap="handleWechatLogin">微信一键登录</button>
+    <view class="register-link" bindtap="goRegister">还没有账号？立即注册</view>
+  </view>
+</view>

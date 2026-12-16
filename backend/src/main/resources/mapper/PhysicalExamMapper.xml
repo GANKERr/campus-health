@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.PhysicalExamMapper">
+
+    <resultMap id="ExamMap" type="com.campus.health.entity.PhysicalExam">
+        <id column="EXAM_ID" property="examId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="EXAM_YEAR" property="examYear"/>
+        <result column="EXAM_DATE" property="examDate"/>
+        <result column="INSTITUTION" property="institution"/>
+        <result column="CONCLUSION" property="conclusion"/>
+        <result column="STATUS" property="status"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="USER_NAME" property="userName"/>
+        <result column="ACCOUNT" property="account"/>
+    </resultMap>
+
+    <resultMap id="ItemMap" type="com.campus.health.entity.PhysicalItem">
+        <id column="ITEM_ID" property="itemId"/>
+        <result column="EXAM_ID" property="examId"/>
+        <result column="ITEM_NAME" property="itemName"/>
+        <result column="ITEM_VALUE" property="itemValue"/>
+        <result column="UNIT" property="unit"/>
+        <result column="REF_RANGE" property="refRange"/>
+        <result column="IS_ABNORMAL" property="isAbnormal"/>
+    </resultMap>
+
+    <insert id="insertExam" parameterType="com.campus.health.entity.PhysicalExam">
+        <selectKey keyProperty="examId" resultType="long" order="BEFORE">
+            SELECT SEQ_EXAM_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_PHYSICAL_EXAM (EXAM_ID, USER_ID, EXAM_YEAR, EXAM_DATE, INSTITUTION, CONCLUSION, STATUS, CREATE_TIME)
+        VALUES (#{examId}, #{userId}, #{examYear}, #{examDate}, #{institution}, #{conclusion}, #{status}, SYSTIMESTAMP)
+    </insert>
+
+    <insert id="insertItem" parameterType="com.campus.health.entity.PhysicalItem">
+        <selectKey keyProperty="itemId" resultType="long" order="BEFORE">
+            SELECT SEQ_ITEM_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_PHYSICAL_ITEM (ITEM_ID, EXAM_ID, ITEM_NAME, ITEM_VALUE, UNIT, REF_RANGE, IS_ABNORMAL)
+        VALUES (#{itemId}, #{examId}, #{itemName}, #{itemValue}, #{unit}, #{refRange}, #{isAbnormal})
+    </insert>
+
+    <select id="findExamById" resultMap="ExamMap">
+        SELECT * FROM T_PHYSICAL_EXAM WHERE EXAM_ID = #{examId}
+    </select>
+
+    <select id="findItemsByExamId" resultMap="ItemMap">
+        SELECT * FROM T_PHYSICAL_ITEM WHERE EXAM_ID = #{examId} ORDER BY ITEM_ID
+    </select>
+
+    <select id="findByUserId" resultMap="ExamMap">
+        SELECT * FROM T_PHYSICAL_EXAM WHERE USER_ID = #{userId} ORDER BY EXAM_YEAR DESC
+    </select>
+
+    <select id="findByUserAndYear" resultMap="ExamMap">
+        SELECT * FROM T_PHYSICAL_EXAM WHERE USER_ID = #{userId} AND EXAM_YEAR = #{examYear}
+    </select>
+
+    <select id="findAdminPage" resultMap="ExamMap">
+        SELECT * FROM (
+            SELECT r.*, ROWNUM AS rn FROM (
+                SELECT r.*, u.USER_NAME, u.ACCOUNT
+                FROM T_PHYSICAL_EXAM r
+                JOIN T_USER u ON r.USER_ID = u.USER_ID
+                <where>
+                    <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                        OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+                    <if test="examYear != null">AND r.EXAM_YEAR = #{examYear}</if>
+                </where>
+                ORDER BY r.EXAM_YEAR DESC
+            ) r
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM T_PHYSICAL_EXAM r
+        JOIN T_USER u ON r.USER_ID = u.USER_ID
+        <where>
+            <if test="userName != null and userName != ''">AND (u.USER_NAME LIKE '%' || #{userName} || '%'
+                OR u.ACCOUNT LIKE '%' || #{userName} || '%')</if>
+            <if test="examYear != null">AND r.EXAM_YEAR = #{examYear}</if>
+        </where>
+    </select>
+
+    <delete id="deleteExamById">
+        DELETE FROM T_PHYSICAL_EXAM WHERE EXAM_ID = #{examId}
+    </delete>
+
+    <delete id="deleteItemsByExamId">
+        DELETE FROM T_PHYSICAL_ITEM WHERE EXAM_ID = #{examId}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(1) FROM T_PHYSICAL_EXAM
+    </select>
+
+</mapper>

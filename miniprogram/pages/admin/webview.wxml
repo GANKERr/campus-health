@@ -1,0 +1,3 @@
+<!-- pages/admin/webview.wxml 管理后台 WebView -->
+<web-view wx:if="{{url}}" src="{{url}}"></web-view>
+<view class="empty" wx:else>地址无效</view>

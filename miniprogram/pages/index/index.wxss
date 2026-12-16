@@ -1,0 +1,195 @@
+/* pages/index/index.wxss 首页样式 */
+.home {
+  padding: 0 24rpx 40rpx;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #2E8B57, #4CAF7D);
+  border-radius: 0 0 32rpx 32rpx;
+  padding: 40rpx 32rpx 60rpx;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: -24rpx -24rpx 0;
+}
+
+.greeting {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.date {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-top: 10rpx;
+}
+
+.role-tag {
+  background: rgba(255, 255, 255, 0.25);
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 24rpx;
+}
+
+.checkin-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-top: -30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(46, 139, 87, 0.15);
+  border-left: 8rpx solid #2E8B57;
+}
+
+.checkin-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2E8B57;
+}
+
+.checkin-sub {
+  font-size: 24rpx;
+  color: #888888;
+  margin-top: 10rpx;
+}
+
+.checkin-arrow {
+  font-size: 44rpx;
+  color: #cccccc;
+}
+
+.menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 20rpx 0;
+  margin-top: 24rpx;
+}
+
+.menu-item {
+  width: 33.33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 0;
+  font-size: 24rpx;
+  color: #555555;
+}
+
+.menu-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  margin-bottom: 12rpx;
+}
+
+.menu-icon.health { background: #e8f5e9; }
+.menu-icon.record { background: #e3f2fd; }
+.menu-icon.vaccine { background: #fce4ec; }
+.menu-icon.exam { background: #fff3e0; }
+.menu-icon.profile { background: #ede7f6; }
+.menu-icon.trend { background: #e0f7fa; }
+
+.menu-tip {
+  font-size: 20rpx;
+  color: #999999;
+  margin-top: 4rpx;
+  text-align: center;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+  font-size: 24rpx;
+  color: #555555;
+}
+
+.week-row:last-child { border-bottom: none; }
+
+.week-date { width: 130rpx; color: #333333; font-weight: 500; }
+.week-temp { flex: 1; }
+.week-steps { flex: 1; }
+.week-sleep { flex: 1; }
+
+.notice-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.notice-item:last-child { border-bottom: none; }
+
+.notice-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.notice-content {
+  font-size: 26rpx;
+  color: #666666;
+  margin-top: 10rpx;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.notice-time {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 8rpx;
+}
+
+/* AI 健康助手入口横幅 */
+.ai-entry {
+  background: linear-gradient(135deg, #1f7a50, #2E8B57 60%, #4CAF7D);
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  margin: 4rpx 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6rpx 20rpx rgba(46, 139, 87, 0.25);
+}
+.ai-entry-left {
+  display: flex;
+  align-items: center;
+}
+.ai-entry-tag {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+  line-height: 64rpx;
+  margin-right: 20rpx;
+}
+.ai-entry-title {
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.ai-entry-sub {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 22rpx;
+  margin-top: 6rpx;
+}
+.ai-entry .checkin-arrow {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 44rpx;
+}

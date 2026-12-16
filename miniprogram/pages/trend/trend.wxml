@@ -1,0 +1,52 @@
+<!-- pages/trend/trend.wxml 趋势分析独立页 -->
+<view class="page">
+  <!-- 时间范围切换 -->
+  <view class="range-row">
+    <view class="range-tab {{days === 7 ? 'active' : ''}}" data-days="7" bindtap="onDays">近7天</view>
+    <view class="range-tab {{days === 15 ? 'active' : ''}}" data-days="15" bindtap="onDays">近15天</view>
+    <view class="range-tab {{days === 30 ? 'active' : ''}}" data-days="30" bindtap="onDays">近30天</view>
+  </view>
+
+  <!-- 指标汇总卡片 -->
+  <view class="summary-grid" wx:if="{{summary.length > 0}}">
+    <view class="summary-card m-{{item.key}}" wx:for="{{summary}}" wx:key="key">
+      <view class="summary-head">
+        <view class="summary-icon">{{item.icon}}</view>
+        <text class="summary-name">{{item.name}}</text>
+      </view>
+      <view class="summary-value">
+        {{item.avg}}<text class="summary-unit">{{item.unit}}</text>
+      </view>
+      <view class="summary-range">最高 {{item.max}} · 最低 {{item.min}}</view>
+    </view>
+  </view>
+  <view class="empty" wx:elif="{{!loading}}">所选时间范围内暂无打卡数据</view>
+
+  <!-- 折线图 -->
+  <view class="card">
+    <view class="card-head">
+      <view class="card-title">趋势曲线</view>
+      <view class="drag-hint" wx:if="{{draggable}}">← 在图上左右拖动 →</view>
+    </view>
+
+    <view class="chart-type-row">
+      <view class="chart-type {{chartType === 'temperature' ? 'active' : ''}}" data-value="temperature" bindtap="onChartType">体温</view>
+      <view class="chart-type {{chartType === 'steps' ? 'active' : ''}}" data-value="steps" bindtap="onChartType">步数</view>
+      <view class="chart-type {{chartType === 'sleepHours' ? 'active' : ''}}" data-value="sleepHours" bindtap="onChartType">睡眠</view>
+      <view class="chart-type {{chartType === 'heartRate' ? 'active' : ''}}" data-value="heartRate" bindtap="onChartType">心率</view>
+    </view>
+
+    <view class="chart-wrap">
+      <canvas type="2d" id="trendChart" class="trend-canvas"
+              style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+              bindtouchstart="onTouchStart"
+              bindtouchmove="onTouchMove"
+              bindtouchend="onTouchEnd"></canvas>
+    </view>
+
+    <!-- 视窗进度条：数据超出时显示，指示当前所处位置 -->
+    <view class="chart-progress" wx:if="{{draggable}}" bindtap="onProgressTap">
+      <view class="chart-progress-thumb" style="left: {{thumbLeft}}%; width: {{thumbWidth}}%;"></view>
+    </view>
+  </view>
+</view>

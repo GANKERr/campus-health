@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统设置 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <h3>🔐 安全与认证配置</h3>
+        <table>
+          <thead><tr><th>配置项</th><th>当前值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>JWT 签名密钥</td><td>WuYuXuanCampusHealth2026SecretKey…（隐藏）</td><td>jdbc.properties 中 jwt.secret，<b>已脱敏显示</b></td></tr>
+            <tr><td>Token 有效期</td><td>24 小时</td><td>jwt.expireHours，到期后需重新登录</td></tr>
+            <tr><td>登录失败锁定阈值</td><td>5 次</td><td>login.maxFailCount，连续输错达到阈值触发锁定</td></tr>
+            <tr><td>锁定时长</td><td>30 分钟</td><td>login.lockMinutes，锁定期间即使密码正确也拒绝登录</td></tr>
+            <tr><td>密码强度要求</td><td>8-20 位含大写+小写+数字</td><td>注册/改密时校验</td></tr>
+            <tr><td>密码加密算法</td><td>BCrypt（workload=10）</td><td>仅存哈希，不存明文</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>🩺 健康异常判定规则（规则引擎阈值）</h3>
+        <p style="color:#666;font-size:13px;margin-bottom:14px">健康打卡时后端按以下阈值自动判定异常（对应需求规格说明书 AI 分析规则，本期以规则引擎实现，后续可替换为模型调用）：</p>
+        <table>
+          <thead><tr><th>监测指标</th><th>正常范围</th><th>异常/预警条件</th><th>提示语</th></tr></thead>
+          <tbody>
+            <tr><td>体温</td><td>36.0 ~ 37.2 ℃</td><td>≥ 37.3 ℃</td><td>体温偏高</td></tr>
+            <tr><td>心率</td><td>60 ~ 100 次/分</td><td>&lt; 50 或 &gt; 120 次/分</td><td>心率异常</td></tr>
+            <tr><td>睡眠时长</td><td>6 ~ 9 小时</td><td>&lt; 5 小时</td><td>睡眠不足</td></tr>
+            <tr><td>步数</td><td>3000 ~ 30000 步</td><td>&lt; 500 步</td><td>步数过低</td></tr>
+            <tr><td>血压</td><td>收缩压 ≤140 且 舒张压 ≤90</td><td>收缩压 &gt;140 或 舒张压 &gt;90</td><td>血压偏高</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>🤖 AI 服务配置（预留）</h3>
+        <table>
+          <thead><tr><th>配置项</th><th>当前值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>ai.service.url</td><td>http://localhost:5000</td><td>Python AI 服务地址（本期未启用）</td></tr>
+            <tr><td>ai.service.enabled</td><td>false</td><td>关闭时使用规则引擎判定异常；开启后调用模型服务</td></tr>
+          </tbody>
+        </table>
+        <p style="color:#999;font-size:12px;margin-top:14px">* 以上配置修改方式：编辑 <code>backend/src/main/resources/jdbc.properties</code> 后重新打包部署生效。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('settings');
+  </script>
+</body>
+</html>

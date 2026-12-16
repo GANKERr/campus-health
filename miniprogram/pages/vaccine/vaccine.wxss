@@ -1,0 +1,46 @@
+/* pages/vaccine/vaccine.wxss 我的疫苗页样式 */
+.page {
+  padding: 30rpx;
+}
+
+.vaccine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.vaccine-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2E8B57;
+}
+
+.vaccine-dose {
+  background: #e8f5e9;
+  color: #2E8B57;
+  padding: 6rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 24rpx;
+}
+
+.info-row {
+  display: flex;
+  padding: 10rpx 0;
+  font-size: 26rpx;
+  color: #555555;
+}
+
+.info-label {
+  width: 160rpx;
+  color: #999999;
+}
+
+.warn-text {
+  color: #e53935;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}

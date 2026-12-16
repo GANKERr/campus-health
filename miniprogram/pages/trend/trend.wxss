@@ -1,0 +1,194 @@
+/* pages/trend/trend.wxss 趋势分析页样式 */
+.page {
+  padding: 24rpx;
+}
+
+/* ---------- 时间范围切换 ---------- */
+.range-row {
+  display: flex;
+  background: #ffffff;
+  border-radius: 40rpx;
+  padding: 8rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.range-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 36rpx;
+  font-size: 26rpx;
+  color: #6B7A8F;
+}
+
+.range-tab.active {
+  background: #2E8B57;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- 指标汇总卡片 ---------- */
+.summary-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.summary-card {
+  width: 48.4%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 18rpx;
+  box-shadow: 0 2rpx 12rpx rgba(46, 139, 87, 0.06);
+}
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.summary-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  margin-right: 12rpx;
+  background: #EAF3DE;
+}
+
+.summary-name {
+  font-size: 24rpx;
+  color: #6B7A8F;
+}
+
+.summary-value {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #1F2D3D;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.summary-unit {
+  font-size: 22rpx;
+  font-weight: 400;
+  color: #9AA5B1;
+  margin-left: 4rpx;
+}
+
+.summary-range {
+  font-size: 20rpx;
+  color: #B0BAC5;
+  margin-top: 8rpx;
+  white-space: nowrap;
+}
+
+/* 各指标主题色 */
+.m-temperature .summary-icon { background: #E1F5EE; }
+.m-steps       .summary-icon { background: #E6F1FB; }
+.m-sleepHours  .summary-icon { background: #EEEDFE; }
+.m-heartRate   .summary-icon { background: #FBEAF0; }
+
+.m-temperature .summary-value { color: #2E8B57; }
+.m-steps       .summary-value { color: #378ADD; }
+.m-sleepHours  .summary-value { color: #7F77DD; }
+.m-heartRate   .summary-value { color: #D4537E; }
+
+/* ---------- 图表卡片 ---------- */
+.card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 26rpx;
+  box-shadow: 0 2rpx 12rpx rgba(46, 139, 87, 0.06);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2E8B57;
+  display: flex;
+  align-items: center;
+}
+
+.card-title::before {
+  content: '';
+  width: 8rpx;
+  height: 30rpx;
+  background: #2E8B57;
+  border-radius: 4rpx;
+  margin-right: 12rpx;
+}
+
+.drag-hint {
+  font-size: 20rpx;
+  color: #B0BAC5;
+}
+
+.chart-type-row {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.chart-type {
+  padding: 8rpx 26rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: #6B7A8F;
+  background: #F5F7FA;
+  margin-right: 14rpx;
+}
+
+.chart-type.active {
+  background: #e8f5e9;
+  color: #2E8B57;
+  font-weight: 600;
+}
+
+/* 图表容器 */
+.chart-wrap {
+  width: 100%;
+}
+
+.trend-canvas {
+  display: block;
+}
+
+/* 视窗位置指示条（数据超出时显示，可点击跳转） */
+.chart-progress {
+  position: relative;
+  height: 8rpx;
+  background: #EDF1F5;
+  border-radius: 4rpx;
+  margin-top: 14rpx;
+}
+
+.chart-progress-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #2E8B57;
+  border-radius: 4rpx;
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  text-align: center;
+  color: #9AA5B1;
+  padding: 60rpx 0;
+  font-size: 26rpx;
+}

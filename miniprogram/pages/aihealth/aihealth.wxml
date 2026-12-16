@@ -1,0 +1,87 @@
+<!-- pages/aihealth/aihealth.wxml AI健康助手 -->
+<view class="ai-page" wx:if="{{!loading}}">
+
+  <view class="ai-banner">
+    <view class="ai-banner-left">
+      <view class="ai-banner-title">AI 健康助手</view>
+      <view class="ai-banner-sub">基于近30天数据 · 规则引擎 + 孤立森林模型</view>
+    </view>
+    <view class="ai-banner-icon">AI</view>
+  </view>
+
+  <!-- 症状咨询入口（主动问答） -->
+  <view class="card chat-entry" bindtap="goAiChat">
+    <view class="chat-entry-left">
+      <view class="chat-entry-icon">💬</view>
+      <view class="chat-entry-info">
+        <view class="chat-entry-title">在线咨询症状</view>
+        <view class="chat-entry-sub">身体不适？向 AI 描述症状，获取处理建议（大模型）</view>
+      </view>
+    </view>
+    <view class="chat-entry-arrow">›</view>
+  </view>
+
+  <!-- 无分析结果 -->
+  <view class="card empty-card" wx:if="{{!hasAnalysis}}">
+    <view class="empty-icon">🤖</view>
+    <view class="empty-title">数据收集中，敬请期待</view>
+    <view class="empty-desc">AI 健康分析引擎将基于你连续 7 天以上的健康打卡数据，评估健康状态（良好 / 需关注 / 异常）、给出 0~100 健康评分，并匹配个性化建议。</view>
+    <view class="empty-tip">坚持每日打卡，分析将自动生成</view>
+    <view class="empty-btns">
+      <button class="btn-empty btn-chat" bindtap="goAiChat">💬 先在线咨询症状</button>
+      <button class="btn-empty" bindtap="goCheckin">去打卡</button>
+    </view>
+  </view>
+
+  <!-- 分析结果 -->
+  <block wx:else>
+    <!-- 评分环 -->
+    <view class="score-card">
+      <view class="score-ring" style="border-color:{{scoreColor}}">
+        <view class="score-num" style="color:{{scoreColor}}">{{latest.score}}</view>
+        <view class="score-label">健康评分</view>
+      </view>
+      <view class="score-status" style="background:{{statusColor}}">{{statusText}}</view>
+      <view class="score-date">分析日期 {{analysisDate}} · {{latest.modelVersion}}</view>
+    </view>
+
+    <!-- 预警项 -->
+    <view class="card" wx:if="{{warnList.length > 0}}">
+      <view class="card-title">本次预警项</view>
+      <view class="warn-item" wx:for="{{warnList}}" wx:key="*this">
+        <view class="warn-dot" style="background:{{statusColor}}"></view>
+        <text class="warn-text">{{item}}</text>
+      </view>
+    </view>
+    <view class="card normal-card" wx:else>
+      <view class="normal-line">✓ 各项健康指标均在正常范围，请继续保持健康生活方式。</view>
+    </view>
+
+    <!-- 建议 -->
+    <view class="card">
+      <view class="card-title">个性化建议</view>
+      <view class="suggest-text">{{latest.suggestion}}</view>
+    </view>
+
+    <!-- 历史评分趋势 -->
+    <view class="card" wx:if="{{history.length > 1}}">
+      <view class="card-title">近期健康评分趋势</view>
+      <view class="hist-row" wx:for="{{history}}" wx:key="date">
+        <text class="hist-date">{{item.date}}</text>
+        <view class="hist-bar-track">
+          <view class="hist-bar" style="width: {{item.score}}%; background: {{item.status === 'ABNORMAL' ? '#E24B4A' : (item.status === 'WARNING' ? '#E6A23C' : '#2E8B57')}}"></view>
+        </view>
+        <text class="hist-score">{{item.score}}分</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="card ai-help">
+    <view class="card-title">说明</view>
+    <view class="help-line">· 健康分析于每日凌晨 2:00 自动执行，打卡后也会即时触发</view>
+    <view class="help-line">· 判定依据：需求规格 AI 阈值表 + 孤立森林异常检测模型</view>
+    <view class="help-line">· 预警消息同步推送至「消息中心」，异常状态会通知校医院/管理员</view>
+  </view>
+</view>
+
+<view class="loading-box" wx:else>AI 健康分析加载中...</view>

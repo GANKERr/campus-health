@@ -1,0 +1,54 @@
+<!-- pages/physical/physical.wxml 体检报告页 -->
+<view class="page">
+  <!-- 年度选择 -->
+  <view class="year-tabs" wx:if="{{list.length > 0}}">
+    <view class="year-tab {{currentIndex === index ? 'active' : ''}}"
+          wx:for="{{list}}" wx:key="examId" data-index="{{index}}" bindtap="selectYear">
+      {{item.examYear}}年
+    </view>
+  </view>
+
+  <block wx:if="{{current}}">
+    <!-- 结论卡片 -->
+    <view class="card">
+      <view class="exam-head">
+        <text class="exam-year">{{current.examYear}} 年度体检报告</text>
+        <text class="tag {{current.status === 'ABNORMAL' ? 'tag-abnormal' : 'tag-normal'}}">
+          {{util.examStatusName(current.status)}}
+        </text>
+      </view>
+      <view class="exam-meta">
+        体检日期：{{current.examDateStr}} · {{current.institution || '校医院'}}
+      </view>
+      <view class="exam-conclusion" wx:if="{{current.conclusion}}">
+        结论：{{current.conclusion}}
+      </view>
+    </view>
+
+    <!-- 指标明细 -->
+    <view class="card">
+      <view class="card-title">体检指标</view>
+      <view class="item-head">
+        <text class="col-name">项目</text>
+        <text class="col-value">结果</text>
+        <text class="col-ref">参考范围</text>
+        <text class="col-status">状态</text>
+      </view>
+      <view class="item-row" wx:for="{{current.items}}" wx:key="itemId">
+        <text class="col-name">{{item.itemName}}</text>
+        <text class="col-value {{item.isAbnormal === '1' ? 'abnormal' : ''}}">
+          {{item.itemValue}}{{item.unit}}
+        </text>
+        <text class="col-ref">{{item.refRange || '--'}}</text>
+        <text class="col-status {{item.isAbnormal === '1' ? 'abnormal' : 'normal'}}">
+          {{item.isAbnormal === '1' ? '异常' : '正常'}}
+        </text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:if="{{list.length === 0}}">
+    <view>暂无体检数据</view>
+    <view class="empty-sub">请联系校医院确认是否已录入体检报告</view>
+  </view>
+</view>

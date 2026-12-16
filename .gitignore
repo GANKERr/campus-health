@@ -1,0 +1,76 @@
+# ============================================================
+# 校园健康管理系统 —— Git 忽略规则
+# ------------------------------------------------------------
+# 原则：不提交「依赖 / 构建产物 / 运行时缓存 / 本机个人配置 / 任何凭证」
+# 说明：以下规则按类别分组，改某项时只动对应分组
+# ============================================================
+
+# ---------- 1. 依赖与虚拟环境 ----------
+# Python 虚拟环境（含 numpy/scipy 等，约 260 MB，可由 requirements.txt 重建）
+ai-service/.venv/
+ai-service/venv/
+venv/
+# 第三方依赖目录（若后续引入 Node 工具链）
+node_modules/
+
+# ---------- 2. 构建产物 ----------
+# Maven 构建输出（含编译后的 class 与 campus-health.war，约 82 MB）
+backend/target/
+backend/dist/*.war
+*.war
+*.class
+# 测试与覆盖率产物
+target/
+build/
+dist/
+coverage/
+.pytest_cache/
+
+# ---------- 3. 运行时缓存与日志 ----------
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+# 日志（运行时产生，含路径与请求信息，不入库）
+*.log
+logs/
+# 系统与编辑器临时文件
+*.swp
+*.swo
+*~
+*.tmp
+
+# ---------- 4. 本机个人 / IDE 配置 ----------
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+# 小程序开发者工具的「个人」配置（含本机路径、调试偏好；appid 等团队共用项在 project.config.json）
+miniprogram/project.private.config.json
+
+# ---------- 5. 敏感信息：数据库与密钥（严禁提交） ----------
+# 数据库连接与 JWT 密钥（含明文口令）
+backend/src/main/resources/jdbc.properties
+# 大模型 API Key（DeepSeek 等）
+ai-service/llm_config.json
+# 任何证书/私钥/环境文件
+*.pem
+*.key
+*.p12
+*.jks
+.env
+.env.*
+# 备份与历史文件
+*.bak
+*.orig
+*.sql.bak
+
+# ---------- 6. 模型与数据产物 ----------
+# 孤立森林模型为离线训练产物（train.py 可重新生成，README 已说明启动时自动训练）
+ai-service/model.pkl
+
+# ---------- 7. 操作系统 ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

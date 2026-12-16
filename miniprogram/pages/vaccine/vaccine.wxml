@@ -1,0 +1,22 @@
+<!-- pages/vaccine/vaccine.wxml 我的疫苗页 -->
+<view class="page">
+  <view class="card" wx:for="{{list}}" wx:key="vaccineId" wx:for-item="item">
+    <view class="vaccine-head">
+      <text class="vaccine-name">{{item.vaccineName}}</text>
+      <text class="vaccine-dose">第{{item.doseNum}}剂</text>
+    </view>
+    <view class="vaccine-info">
+      <view class="info-row"><text class="info-label">批次号</text><text>{{item.batchNo}}</text></view>
+      <view class="info-row"><text class="info-label">接种日期</text><text>{{item.doseDateStr}}</text></view>
+      <view class="info-row"><text class="info-label">接种机构</text><text>{{item.institution}}</text></view>
+      <view class="info-row" wx:if="{{item.adverseReaction}}">
+        <text class="info-label">不良反应</text><text class="warn-text">{{item.adverseReaction}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0}}">
+    <view>暂无疫苗接种记录</view>
+    <view class="empty-sub">接种后由校医院管理员统一登记</view>
+  </view>
+</view>

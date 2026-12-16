@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.NoticeMapper">
+
+    <resultMap id="NoticeMap" type="com.campus.health.entity.Notice">
+        <id column="NOTICE_ID" property="noticeId"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="TYPE" property="type"/>
+        <result column="TITLE" property="title"/>
+        <result column="CONTENT" property="content"/>
+        <result column="IS_READ" property="isRead"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.campus.health.entity.Notice">
+        <selectKey keyProperty="noticeId" resultType="long" order="BEFORE">
+            SELECT SEQ_NOTICE_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_NOTICE (NOTICE_ID, USER_ID, TYPE, TITLE, CONTENT, IS_READ, CREATE_TIME)
+        VALUES (#{noticeId}, #{userId}, #{type}, #{title}, #{content}, '0', SYSTIMESTAMP)
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO T_NOTICE (NOTICE_ID, USER_ID, TYPE, TITLE, CONTENT, IS_READ, CREATE_TIME)
+        SELECT SEQ_NOTICE_ID.NEXTVAL, #{userId}, #{type}, #{title}, #{content}, '0', SYSTIMESTAMP
+        FROM DUAL
+    </insert>
+
+    <select id="findByUserId" resultMap="NoticeMap">
+        SELECT * FROM (
+            SELECT n.*, ROWNUM AS rn FROM (
+                SELECT * FROM T_NOTICE WHERE USER_ID = #{userId} ORDER BY CREATE_TIME DESC
+            ) n
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(1) FROM T_NOTICE WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(1) FROM T_NOTICE WHERE USER_ID = #{userId} AND IS_READ = '0'
+    </select>
+
+    <update id="markRead">
+        UPDATE T_NOTICE SET IS_READ = '1'
+        WHERE NOTICE_ID = #{noticeId} AND USER_ID = #{userId}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE T_NOTICE SET IS_READ = '1' WHERE USER_ID = #{userId} AND IS_READ = '0'
+    </update>
+
+</mapper>

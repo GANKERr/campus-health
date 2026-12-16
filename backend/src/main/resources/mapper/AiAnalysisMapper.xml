@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.health.mapper.AiAnalysisMapper">
+
+    <insert id="insert" parameterType="com.campus.health.entity.AiAnalysis">
+        <selectKey keyProperty="analysisId" resultType="long" order="BEFORE">
+            SELECT SEQ_AI_ANALYSIS_ID.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO T_AI_ANALYSIS (ANALYSIS_ID, USER_ID, ANALYZE_DATE, STATUS, SCORE,
+                                   WARN_ITEMS, SUGGESTION, MODEL_VERSION, CREATE_TIME)
+        VALUES (#{analysisId}, #{userId}, #{analyzeDate}, #{status}, #{score},
+                #{warnItems}, #{suggestion}, #{modelVersion}, SYSTIMESTAMP)
+    </insert>
+
+    <delete id="deleteByUserDate">
+        DELETE FROM T_AI_ANALYSIS
+        WHERE USER_ID = #{userId} AND TRUNC(ANALYZE_DATE) = TRUNC(#{analyzeDate})
+    </delete>
+
+    <select id="findByUserAndDate" resultType="com.campus.health.entity.AiAnalysis">
+        SELECT * FROM T_AI_ANALYSIS
+        WHERE USER_ID = #{userId} AND TRUNC(ANALYZE_DATE) = TRUNC(#{analyzeDate})
+    </select>
+
+    <select id="findLatestByUser" resultType="com.campus.health.entity.AiAnalysis">
+        SELECT * FROM (
+            SELECT * FROM T_AI_ANALYSIS
+            WHERE USER_ID = #{userId}
+            ORDER BY ANALYZE_DATE DESC, CREATE_TIME DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <select id="findUserHistory" resultType="com.campus.health.entity.AiAnalysis">
+        SELECT * FROM (
+            SELECT * FROM (
+                SELECT * FROM T_AI_ANALYSIS
+                WHERE USER_ID = #{userId}
+                ORDER BY ANALYZE_DATE DESC, CREATE_TIME DESC
+            )
+            WHERE ROWNUM &lt;= #{limit}
+        )
+        ORDER BY ANALYZE_DATE ASC, CREATE_TIME ASC
+    </select>
+
+    <select id="findAdminPage" resultType="com.campus.health.entity.AiAnalysis">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM AS rn FROM (
+                SELECT a.*, u.USER_NAME, u.ACCOUNT
+                FROM T_AI_ANALYSIS a
+                JOIN T_USER u ON a.USER_ID = u.USER_ID
+                <where>
+                    <if test="status != null and status != ''">AND a.STATUS = #{status}</if>
+                </where>
+                ORDER BY a.ANALYZE_DATE DESC, a.CREATE_TIME DESC
+            ) a
+            WHERE ROWNUM &lt;= #{offset} + #{limit}
+        )
+        WHERE rn &gt; #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(1) FROM T_AI_ANALYSIS a
+        JOIN T_USER u ON a.USER_ID = u.USER_ID
+        <where>
+            <if test="status != null and status != ''">AND a.STATUS = #{status}</if>
+        </where>
+    </select>
+
+    <select id="countByStatusSince" resultType="java.util.Map">
+        SELECT STATUS AS "status", COUNT(1) AS "cnt"
+        FROM T_AI_ANALYSIS
+        WHERE TRUNC(ANALYZE_DATE) &gt;= TRUNC(SYSDATE) - #{days} + 1
+        GROUP BY STATUS
+    </select>
+
+</mapper>

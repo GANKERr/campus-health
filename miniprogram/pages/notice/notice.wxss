@@ -1,0 +1,85 @@
+/* pages/notice/notice.wxss 消息中心页样式 */
+.page {
+  padding: 24rpx;
+}
+
+.notice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10rpx 20rpx;
+  color: #999999;
+  font-size: 24rpx;
+}
+
+.read-all {
+  color: #2E8B57;
+}
+
+.notice-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.notice-left {
+  width: 30rpx;
+  padding-top: 8rpx;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #d8d8d8;
+}
+
+.dot.unread {
+  background: #e53935;
+}
+
+.notice-main {
+  flex: 1;
+}
+
+.notice-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notice-title {
+  font-size: 30rpx;
+  color: #333333;
+}
+
+.notice-title.bold {
+  font-weight: 600;
+}
+
+.notice-type {
+  font-size: 20rpx;
+  color: #2E8B57;
+  background: #e8f5e9;
+  padding: 4rpx 16rpx;
+  border-radius: 16rpx;
+}
+
+.notice-content {
+  font-size: 26rpx;
+  color: #666666;
+  margin-top: 12rpx;
+  line-height: 1.6;
+}
+
+.notice-time {
+  font-size: 22rpx;
+  color: #bbbbbb;
+  margin-top: 12rpx;
+}
+
+.load-more {
+  text-align: center;
+  color: #2E8B57;
+  font-size: 26rpx;
+  padding: 20rpx;
+}

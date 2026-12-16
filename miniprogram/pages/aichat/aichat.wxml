@@ -1,0 +1,72 @@
+<!-- pages/aichat/aichat.wxml AI 健康咨询 -->
+<view class="chat-page">
+
+  <!-- 顶部说明 -->
+  <view class="chat-notice">
+    <text class="notice-title">💬 向 AI 描述你的症状</text>
+    <text class="notice-desc">AI 将结合你的健康档案与近期打卡，给出处理建议与就医提示。回复仅供参考，不构成医疗诊断。</text>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view class="msg-scroll" scroll-y scroll-into-view="{{scrollInto}}" scroll-with-animation>
+    <view class="msg-list">
+      <block wx:if="{{loading}}">
+        <view class="msg-empty">加载咨询记录中...</view>
+      </block>
+
+      <!-- 无消息时引导 -->
+      <block wx:elif="{{messages.length === 0}}">
+        <view class="chat-greet">
+          <view class="greet-icon">🤖</view>
+          <view class="greet-text">你好，我是校园 AI 健康助手。身体不舒服？比如「我发烧了怎么办」「最近总是失眠」，都可以直接问我。</view>
+        </view>
+        <view class="quick-wrap" wx:if="{{showQuick}}">
+          <view class="quick-title">你可以这样问：</view>
+          <view class="quick-item" wx:for="{{quickQuestions}}" wx:key="*this"
+                data-q="{{item}}" bindtap="onQuickTap">{{item}}</view>
+        </view>
+      </block>
+
+      <!-- 消息气泡 -->
+      <block wx:else>
+        <view wx:for="{{messages}}" wx:key="id">
+          <!-- 用户消息 -->
+          <view class="msg-row user" wx:if="{{item.role === 'user'}}">
+            <view class="bubble user-bubble">{{item.content}}</view>
+          </view>
+          <!-- AI 消息 -->
+          <view class="msg-row ai" wx:else>
+            <view class="ai-avatar">AI</view>
+            <view class="ai-body">
+              <view class="bubble ai-bubble">{{item.content}}</view>
+              <view class="ai-meta" wx:if="{{item.typing}}">正在分析…</view>
+              <view class="ai-meta" wx:elif="{{item.source && item.source !== ''}}">
+                {{item.source === 'KB' ? '· 内置健康知识库回复' : (item.source === 'OFF' ? '· 系统提示' : '· AI 大模型' + (item.model ? ' (' + item.model + ')' : ''))}}
+              </view>
+            </view>
+          </view>
+        </view>
+        <view id="bottom-{{messages.length}}" class="scroll-anchor"></view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <!-- 快捷问题（有历史时收在输入区上方） -->
+  <view class="quick-bar" wx:if="{{messages.length > 0 && showQuick}}">
+    <scroll-view scroll-x class="quick-scroll">
+      <view class="quick-chip" wx:for="{{quickQuestions}}" wx:key="*this"
+            data-q="{{item}}" bindtap="onQuickTap">{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 输入区 -->
+  <view class="input-bar">
+    <input class="chat-input" value="{{input}}" placeholder="描述你的症状，如：头痛、失眠…"
+           confirm-type="send" bindinput="onInput" bindconfirm="onSend" disabled="{{sending}}" />
+    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="onSend">
+      {{sending ? '…' : '发送'}}
+    </view>
+  </view>
+
+  <view class="chat-foot">健康科普助手 · 如有急症请及时到校医院就诊</view>
+</view>

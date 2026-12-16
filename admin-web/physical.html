@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>体检管理 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="userName" placeholder="姓名/学号">
+          <input type="number" id="examYear" placeholder="体检年度" style="width:100px">
+          <button class="btn btn-primary" onclick="loadData(1)">查询</button>
+          <button class="btn btn-primary" onclick="openModal('addModal')">＋ 新增体检记录</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>年度</th>
+              <th>体检日期</th>
+              <th>机构</th>
+              <th>结论</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增弹窗 -->
+  <div class="modal-mask" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+    <div class="modal" style="width:620px">
+      <h3>新增体检记录</h3>
+      <div class="form-group">
+        <label>学号/工号（用于查找用户）</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="searchAccount" placeholder="输入学号/工号查询" style="flex:1">
+          <button class="btn btn-plain" onclick="searchUser()">查询</button>
+        </div>
+        <div id="userResult" style="margin-top:8px;font-size:13px;color:#2E8B57"></div>
+      </div>
+      <div class="form-group">
+        <label>体检年度 *</label>
+        <input type="number" id="fExamYear" value="2026">
+      </div>
+      <div class="form-group">
+        <label>体检日期</label>
+        <input type="date" id="fExamDate">
+      </div>
+      <div class="form-group">
+        <label>体检机构</label>
+        <input type="text" id="fInstitution" value="校医院">
+      </div>
+      <div class="form-group">
+        <label>体检结论</label>
+        <textarea id="fConclusion" rows="2" placeholder="体检结论说明"></textarea>
+      </div>
+      <div class="form-group">
+        <label>体检项目（JSON格式，含 itemName/itemValue/unit/refRange/isAbnormal）</label>
+        <textarea id="fItems" rows="6" placeholder='[{"itemName":"身高","itemValue":"175","unit":"cm","refRange":"150-190","isAbnormal":"0"}]'></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-plain" onclick="closeModal('addModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitAdd()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('physical');
+
+    let currentPage = 1;
+    let selectedUserId = null;
+
+    async function loadData(page) {
+      currentPage = page;
+      const params = new URLSearchParams({
+        pageNum: page,
+        pageSize: 10,
+        userName: document.getElementById('userName').value.trim(),
+        examYear: document.getElementById('examYear').value
+      });
+      try {
+        const data = await api('/physical/admin/page?' + params.toString());
+        renderTable(data);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderTable(data) {
+      const rows = (data.list || []).map(e => `
+        <tr>
+          <td>${e.examId}</td>
+          <td>${e.account}</td>
+          <td>${e.userName}</td>
+          <td>${e.examYear}</td>
+          <td>${fmtDay(e.examDate)}</td>
+          <td>${e.institution || '校医院'}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.conclusion || '—'}</td>
+          <td><span class="tag ${e.status === 'ABNORMAL' ? 'tag-red' : 'tag-green'}">
+            ${e.status === 'ABNORMAL' ? '异常' : '正常'}</span></td>
+          <td><button class="btn btn-danger" onclick="remove(${e.examId})">删除</button></td>
+        </tr>`).join('');
+
+      document.getElementById('tableBody').innerHTML =
+        rows || '<tr><td colspan="9" class="empty-tip">暂无数据</td></tr>';
+      document.getElementById('pagination').innerHTML =
+        renderPagination(data.pageNum, data.pages, 'loadData');
+    }
+
+    async function searchUser() {
+      const account = document.getElementById('searchAccount').value.trim();
+      if (!account) { toast('请输入学号/工号'); return; }
+      try {
+        const u = await api('/vaccine/admin/user?account=' + encodeURIComponent(account));
+        selectedUserId = u.userId;
+        document.getElementById('userResult').textContent = `已选择：${u.userName}（${u.account}）`;
+      } catch (e) {
+        selectedUserId = null;
+        document.getElementById('userResult').textContent = '';
+        toast(e.message);
+      }
+    }
+
+    async function submitAdd() {
+      if (!selectedUserId) { toast('请先查询并选择用户'); return; }
+      const examYear = parseInt(document.getElementById('fExamYear').value);
+      if (!examYear) { toast('请输入体检年度'); return; }
+      let items = [];
+      const itemsText = document.getElementById('fItems').value.trim();
+      if (itemsText) {
+        try {
+          items = JSON.parse(itemsText);
+        } catch (e) {
+          toast('体检项目JSON格式错误');
+          return;
+        }
+      }
+      try {
+        await api('/physical/admin/add', 'POST', {
+          userId: selectedUserId,
+          examYear,
+          examDate: document.getElementById('fExamDate').value || null,
+          institution: document.getElementById('fInstitution').value.trim() || '校医院',
+          conclusion: document.getElementById('fConclusion').value.trim() || null,
+          items
+        });
+        toast('新增成功');
+        closeModal('addModal');
+        ['searchAccount', 'fExamDate', 'fConclusion', 'fItems'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        selectedUserId = null;
+        document.getElementById('userResult').textContent = '';
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function remove(id) {
+      if (!confirm('确定删除该体检记录吗？')) return;
+      try {
+        await api('/physical/admin/' + id, 'DELETE');
+        toast('删除成功');
+        loadData(currentPage);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    loadData(1);
+  </script>
+</body>
+</html>

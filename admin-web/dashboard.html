@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康大屏 - 校园健康管理系统</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="chart-container">
+        <div class="chart-box">
+          <h4>近7天每日打卡人数</h4>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h4>近30天异常指标分布</h4>
+          <canvas id="abnormalChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    checkLogin();
+    renderSidebar('dashboard');
+
+    async function loadDashboard() {
+      try {
+        const data = await api('/stat/dashboard');
+        renderStats(data);
+        renderTrend(data.trend || []);
+        renderAbnormal(data.abnormalType || []);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderStats(d) {
+      document.getElementById('statGrid').innerHTML = `
+        <div class="stat-card"><div class="num">${d.userCount || 0}</div><div class="label">注册用户（学生 ${d.studentCount || 0} / 教职工 ${d.staffCount || 0} / 管理员 ${d.adminCount || 0}）</div></div>
+        <div class="stat-card"><div class="num">${d.todayCheckin || 0}</div><div class="label">今日打卡人数（${d.todayRate || 0}%）</div></div>
+        <div class="stat-card"><div class="num">${d.totalRecords || 0}</div><div class="label">健康打卡总记录（异常 ${d.abnormalRecords || 0}）</div></div>
+        <div class="stat-card"><div class="num">${d.vaccineCount || 0} / ${d.examCount || 0}</div><div class="label">疫苗记录 / 体检报告</div></div>
+      `;
+    }
+
+    let trendChart = null;
+    function renderTrend(trend) {
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      const labels = trend.map(t => t.dayLabel);
+      const values = trend.map(t => t.cnt);
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: '打卡人数',
+            data: values,
+            borderColor: '#2E8B57',
+            backgroundColor: 'rgba(46,139,87,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    let abnormalChart = null;
+    function renderAbnormal(list) {
+      const ctx = document.getElementById('abnormalChart').getContext('2d');
+      const labels = list.map(i => i.item);
+      const values = list.map(i => i.cnt);
+      if (abnormalChart) abnormalChart.destroy();
+      abnormalChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '异常次数',
+            data: values,
+            backgroundColor: ['#e53935', '#f57c00', '#8e24aa', '#3949ab', '#d81b60'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
